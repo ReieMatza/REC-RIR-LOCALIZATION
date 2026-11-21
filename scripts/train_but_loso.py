@@ -383,6 +383,82 @@ def _mic_source_fraction_jobs(
     return jobs
 
 
+def _source_holdout_jobs(
+    entries: list[dict],
+    src_train_fracs: list[float],
+    draws: int,
+    seed: int,
+) -> list[dict]:
+    """Pure source holdout: all microphones stay in train and in eval.
+
+    Train = all mics × train-sources. Test = all mics × hold-sources.
+    Unlike ``micsrc``, no microphones are held out.
+    """
+    mic_ids = sorted({_mic_id(row) for row in entries})
+    src_ids = sorted({_source_id(row) for row in entries})
+    if len(src_ids) < 2:
+        raise ValueError(f"need >=2 sources for source holdout, got {src_ids}")
+    if not mic_ids:
+        raise ValueError("no microphone IDs found for source holdout")
+
+    jobs: list[dict] = []
+    seen: set[tuple[str, ...]] = set()
+    for src_frac in src_train_fracs:
+        if not (0.0 < src_frac < 1.0):
+            raise ValueError(f"source train fraction must be in (0, 1), got {src_frac}")
+        for draw in range(draws):
+            rng = np.random.default_rng(
+                seed + 1009 * draw + 17 * int(round(src_frac * 10000))
+            )
+            n_src_train = int(round(src_frac * len(src_ids)))
+            n_src_train = min(max(1, n_src_train), len(src_ids) - 1)
+            train_srcs = sorted(
+                rng.choice(src_ids, size=n_src_train, replace=False).tolist()
+            )
+            hold_srcs = sorted(set(src_ids) - set(train_srcs))
+            hold_key = tuple(hold_srcs)
+            if hold_key in seen:
+                continue
+            seen.add(hold_key)
+
+            train_src_set = set(train_srcs)
+            hold_src_set = set(hold_srcs)
+            train_entries = [
+                dict(r) for r in entries if _source_id(r) in train_src_set
+            ]
+            test_entries = [
+                dict(r) for r in entries if _source_id(r) in hold_src_set
+            ]
+            if not train_entries or not test_entries:
+                continue
+            jobs.append(
+                {
+                    "hold": (
+                        f"src{src_frac:.2f}_d{draw:02d}"
+                        f"_holdS_{'+'.join(hold_srcs)}"
+                    ),
+                    "mic": None,
+                    "draw": draw,
+                    "train_frac": 1.0,
+                    "src_train_frac": src_frac,
+                    "train_mics": mic_ids,
+                    "test_mics": mic_ids,
+                    "train_srcs": train_srcs,
+                    "test_srcs": hold_srcs,
+                    "train_entries": train_entries,
+                    "test_entries": test_entries,
+                    "donor_entries": train_entries,
+                    "eval_sets": {
+                        "train_src": train_entries,
+                        "hold_src": test_entries,
+                    },
+                }
+            )
+    if not jobs:
+        raise ValueError("no source-holdout jobs generated")
+    return jobs
+
+
 # dEchorate paper Table-5 RT60s cluster into three clear bands (unique values):
 #   low  <0.20 → {0.14, 0.18, 0.19}
 #   mid  [0.20, 0.45) → {0.26, 0.33, 0.34}
@@ -855,11 +931,22 @@ def main() -> None:
     p.add_argument("--freeze", choices=("heads", "none"), default="heads")
     p.add_argument(
         "--split",
-        choices=("mic", "room", "array", "mic80", "micfrac", "micsrc", "kshot", "rt60"),
+        choices=(
+            "mic",
+            "room",
+            "array",
+            "mic80",
+            "micfrac",
+            "micsrc",
+            "source",
+            "kshot",
+            "rt60",
+        ),
         default="mic",
         help=(
             "Hold out a microphone, room, array, 80/20 mic-id fold, mic-fraction "
-            "sweep, mic×source product holdout, RT60 band, or k labeled RIRs."
+            "sweep, mic×source product holdout, pure source holdout (all mics), "
+            "RT60 band, or k labeled RIRs."
         ),
     )
     p.add_argument("--k", type=int, default=2, help="support RIRs per mic for --split kshot")
@@ -872,13 +959,19 @@ def main() -> None:
     p.add_argument(
         "--src-train-fracs",
         default="0.43,0.71,0.86",
-        help="Comma-separated train source fractions for --split micsrc (≈3/7,5/7,6/7).",
+        help=(
+            "Comma-separated train source fractions for --split micsrc / source "
+            "(≈3/7,5/7,6/7)."
+        ),
     )
     p.add_argument(
         "--micfrac-draws",
         type=int,
         default=5,
-        help="Balanced random draws per train fraction for --split micfrac / micsrc.",
+        help=(
+            "Balanced random draws per train fraction for --split micfrac / "
+            "micsrc / source."
+        ),
     )
     p.add_argument(
         "--kshot-rooms",
@@ -1022,6 +1115,15 @@ def main() -> None:
         )
         split_name = "mic×source fraction sweep"
         wandb_group = args.wandb_group.strip() or f"{tag}-micsrc-fewshot"
+    elif args.split == "source":
+        src_fracs = [
+            float(x.strip()) for x in args.src_train_fracs.split(",") if x.strip()
+        ]
+        jobs = _source_holdout_jobs(
+            entries, src_fracs, args.micfrac_draws, args.seed
+        )
+        split_name = "source holdout (all mics)"
+        wandb_group = args.wandb_group.strip() or f"{tag}-source-holdout"
     elif args.split == "rt60":
         jobs = _rt60_band_jobs(entries)
         split_name = "RT60 band leave-one-out"
@@ -1197,11 +1299,22 @@ def main() -> None:
         print(_fmt(z_n_row), flush=True)
         print(_fmt(z_s_row), flush=True)
         pooled_zero_n.extend(_tag_job_rows(zero_n["rows"], job))
+        if zero_n["rows"]:
+            with (fold_dir / "preds_zero_normal.csv").open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(zero_n["rows"][0].keys()))
+                writer.writeheader()
+                writer.writerows(zero_n["rows"])
+            with (fold_dir / "preds_zero_shuffle.csv").open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(zero_s["rows"][0].keys()))
+                writer.writeheader()
+                writer.writerows(zero_s["rows"])
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
         pred_n_path = fold_dir / "preds_normal.csv"
         pred_s_path = fold_dir / "preds_shuffle.csv"
+        pred_ft_n_path = fold_dir / "preds_ft_normal.csv"
+        pred_ft_s_path = fold_dir / "preds_ft_shuffle.csv"
         last_pt_path = fold_dir / "last.pt"
         if (
             args.resume
@@ -1261,7 +1374,7 @@ def main() -> None:
             for qname, q_entries in eval_sets.items():
                 if not q_entries:
                     continue
-                if qname in ("hold_mic_hold_src", "hold_rt60"):
+                if qname in ("hold_mic_hold_src", "hold_rt60", "hold_src"):
                     quadrant_metrics[qname] = {
                         "normal": _metrics_row(f"fold{fi}-{qname}-normal", last_n),
                         "shuffle": _metrics_row(f"fold{fi}-{qname}-shuffle", last_s),
@@ -1413,6 +1526,15 @@ def main() -> None:
             writer = csv.DictWriter(handle, fieldnames=list(last_s["rows"][0].keys()))
             writer.writeheader()
             writer.writerows(last_s["rows"])
+        # R6 / round-2 naming: also persist preds_ft_*.csv aliases.
+        with pred_ft_n_path.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(last_n["rows"][0].keys()))
+            writer.writeheader()
+            writer.writerows(last_n["rows"])
+        with pred_ft_s_path.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(last_s["rows"][0].keys()))
+            writer.writeheader()
+            writer.writerows(last_s["rows"])
 
         quadrant_metrics: dict[str, dict] = {}
         eval_sets = job.get("eval_sets") or {}
@@ -1420,7 +1542,7 @@ def main() -> None:
             if not q_entries:
                 continue
             # Primary holdout already scored as last_n / last_s.
-            if qname in ("hold_mic_hold_src", "hold_rt60"):
+            if qname in ("hold_mic_hold_src", "hold_rt60", "hold_src"):
                 quadrant_metrics[qname] = {
                     "normal": _metrics_row(f"fold{fi}-{qname}-normal", last_n),
                     "shuffle": _metrics_row(f"fold{fi}-{qname}-shuffle", last_s),
