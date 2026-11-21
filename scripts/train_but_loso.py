@@ -448,8 +448,10 @@ def _source_holdout_jobs(
                     "train_entries": train_entries,
                     "test_entries": test_entries,
                     "donor_entries": train_entries,
+                    # Primary test is hold_src (already scored as main test).
+                    # Skip extra train_src quadrant scoring — expensive and not
+                    # required for the R6 source-holdout table.
                     "eval_sets": {
-                        "train_src": train_entries,
                         "hold_src": test_entries,
                     },
                 }
