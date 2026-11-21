@@ -1042,6 +1042,15 @@ def main() -> None:
     )
     args = p.parse_args()
 
+    # Tiny /dev/shm (64 MiB on some cloud boxes) breaks default tensor sharing.
+    # file_system strategy lets train/eval DataLoader workers run safely.
+    try:
+        import torch.multiprocessing as tmp
+
+        tmp.set_sharing_strategy("file_system")
+    except Exception:
+        pass
+
     root = Path(__file__).resolve().parent.parent
     os.chdir(root)
     exp = Path(args.exp)
@@ -1459,9 +1468,10 @@ def main() -> None:
             batch_size=args.batch,
             shuffle=True,
             num_workers=args.num_workers,
-            pin_memory=(device.type == "cuda"),
+            pin_memory=(device.type == "cuda" and args.num_workers == 0),
             drop_last=False,
-            persistent_workers=False,
+            persistent_workers=(args.num_workers > 0),
+            prefetch_factor=2 if args.num_workers > 0 else None,
         )
         opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(args.epochs, 1), eta_min=1e-6)
