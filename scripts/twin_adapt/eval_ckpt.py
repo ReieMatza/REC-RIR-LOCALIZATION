@@ -92,7 +92,8 @@ def heldout_loss(ckpt: Path, device: str, trees, rooms=None, batch=8, seed=42):
     ds = MyDataset(str(SPEECH_VAL), lst, str(NOISE), snr_range=[20, 20], seq_len=4.0, noisy_proportion=1.0,
                    use_room_conditioning=True, volume_mode="drop")
     items = [(i, seed) for i in range(len(ds))]
-    dl = DataLoader(items, batch_size=batch, num_workers=8, collate_fn=lambda b: [ds[x] for x in b])
+    dl = DataLoader(items, batch_size=batch, num_workers=2, prefetch_factor=1,  # /dev/shm is 64 MB here
+                    collate_fn=lambda b: [ds[x] for x in b])
     tot = defaultdict(float)
     n = 0
     with torch.no_grad():
@@ -176,7 +177,7 @@ def dechorate(ckpt: Path, device: str, out_dir: Path, subset: str, film_modes=("
         run(config_path=CONFIG, checkpoint_path=ckpt, but_csv=None, dataset_root=root, speech_txt=SPEECH_VAL,
             noise_txt=NOISE, clips_per_rir=20, seq_len=4.0, snr_range=(20.0, 20.0), noisy_proportion=1.0,
             out_dir=od, device_str=device, no_room_conditioning=False, estimate_rt60=False, batch_size=32,
-            num_workers=8, seed=42, filter_to_film_volume_range=True, film_mode=fm, volume_mode="drop")
+            num_workers=4, seed=42, filter_to_film_volume_range=True, film_mode=fm, volume_mode="drop")
 
 
 # ----------------------------------------------------------------------------------------------- metrics
