@@ -24,7 +24,8 @@ def _freeze_loc_readout(model) -> None:
     """Train the Rec-RIR trunk. Freeze loc heads, the loc embedding, and every FiLM module.
 
     Real-RIR fine-tune has no angle, radius, or room geometry. FiLM stays at the
-    loaded checkpoint values and is not applied (room_params=None).
+    loaded checkpoint values. Whether it is applied follows use_room_conditioning
+    (false in the real-RIR configs -> room_params=None); see meta.freeze_loc_readout_film.
     """
     frozen_names = []
     for name, param in model.named_parameters():
@@ -75,6 +76,17 @@ def entry(rank, config, resume, start_ckpt):
 
     if config["meta"].get("freeze_loc_readout", False):
         _freeze_loc_readout(model)
+        # FiLM application is decided by dataloader.use_room_conditioning (trainer.apply_room_film), not by the
+        # freeze. meta.freeze_loc_readout_film: "follow" (default, unchanged behaviour) or "apply" (twin-adapt:
+        # FiLM frozen but applied with the real metadata; requires use_room_conditioning = true).
+        film_mode = str(config["meta"].get("freeze_loc_readout_film", "follow"))
+        use_rc = bool(config["dataloader"]["args"].get("use_room_conditioning", True))
+        if film_mode == "apply" and not use_rc:
+            raise ValueError("freeze_loc_readout_film='apply' needs dataloader.args.use_room_conditioning = true")
+        if film_mode not in ("follow", "apply"):
+            raise ValueError(f"freeze_loc_readout_film must be 'follow' or 'apply', got {film_mode!r}")
+        print(f"Freeze loc readout: FiLM {'APPLIED (frozen)' if use_rc else 'NOT applied'} "
+              f"[freeze_loc_readout_film={film_mode}, use_room_conditioning={use_rc}]")
 
     dataloader = initialize_module(
         config["dataloader"]["path"], args=config["dataloader"]["args"]

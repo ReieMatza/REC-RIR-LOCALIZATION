@@ -8,7 +8,9 @@ One .npz per pair (flat directory, unique basenames because MyDataset sorts RIR 
               to the measured length (mode "twin"); or a copy of ``rir`` (mode "meas", control arm)
   rir_dp      +-2 ms around the direct peak of rir_target (as dataset_RecRIR.gen_real_datapair cuts it)
   fs, RT60, room_sz, pos_rcv (1, 3), pos_src (1, 3)   rotated frame, from rotated_metadata.json
-Direct peak = abs-max sample (the definition gen_real_datapair and the S4 hybrids use).
+Measured direct peak: abs-max sample (the definition gen_real_datapair and the S4 hybrids use) for dEchorate; for
+BUT the abs-max is often a reflection (occluded microphones), and BUT RIRs are delay-compensated, so the direct
+peak is the abs-max within 1-5 ms (as in the BUT echo check). Twin direct peak: abs-max.
 
 Alignment check (flag + exclude): residual r = (p_meas - p_twin) / fs, plus d_meas / 340 for BUT (BUT RIRs are
 shifted by BUT's own measured delay); r minus its median within the loudspeaker type (``scenario.src_type``;
@@ -50,7 +52,12 @@ def load_one(args):
     assert fs == FS and fs_t == FS, (rel, fs, fs_t)
     m = peak_norm(np.asarray(m).ravel())
     t = np.asarray(t).ravel()
-    pm, pt = int(np.argmax(np.abs(m))), int(np.argmax(np.abs(t)))
+    if dataset == "but":
+        lo, hi = int(0.001 * FS), int(0.005 * FS)
+        pm = lo + int(np.argmax(np.abs(m[lo:hi])))
+    else:
+        pm = int(np.argmax(np.abs(m)))
+    pt = int(np.argmax(np.abs(t)))
     shift = pm - pt
     r = shift / FS
     if dataset == "but":
