@@ -255,6 +255,12 @@ def main() -> None:
         default=str(OUT_DIR),
         help="Output BUT-style tree root.",
     )
+    parser.add_argument(
+        "--no-back-filter",
+        action="store_true",
+        help="Keep pairs whose source is behind the mic's wall frame (sy2 <= my2). "
+        "They are still counted in skipped['back_would_drop'].",
+    )
     args = parser.parse_args()
     out_dir = Path(args.out_dir)
     keep_arrays = {int(x.strip()) for x in args.arrays.split(",") if x.strip()}
@@ -278,7 +284,7 @@ def main() -> None:
     rows = list(csv.DictReader(CSV_PATH.open(encoding="utf-8")))
     seen = set()
     kept: List[dict] = []
-    skipped = {"type": 0, "array": 0, "back": 0, "nogeom": 0, "silence": 0}
+    skipped = {"type": 0, "array": 0, "back": 0, "back_would_drop": 0, "nogeom": 0, "silence": 0}
     for r in rows:
         if (r.get("mic_type") or "") != "capsule":
             continue
@@ -309,8 +315,10 @@ def main() -> None:
             mx, my, mz, sx, sy, sz, wall, Lx, Ly
         )
         if (sy2 - my2) <= 0:
-            skipped["back"] += 1
-            continue
+            skipped["back_would_drop"] += 1
+            if not args.no_back_filter:
+                skipped["back"] += 1
+                continue
         angle, radius = compute_angle_radius_rotated(sx2, sy2, mx2, my2)
         kept.append({
             "room": room,
@@ -447,6 +455,7 @@ def main() -> None:
         "fail_reasons": fail_reasons,
         "skipped": skipped,
         "arrays": sorted(keep_arrays),
+        "back_filter": not args.no_back_filter,
         "out_dir": str(out_dir),
         "rooms": rooms,
         "srcs": srcs,

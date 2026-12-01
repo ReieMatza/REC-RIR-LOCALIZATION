@@ -423,6 +423,10 @@ class MyDataset(BaseDataset):
 
         rir_key = os.path.normpath(rir_this)
 
+        # Twin-adapt pair files: the .npz also holds ``rir_target``. The input is recorded through ``rir``
+        # (measured); the ``reverb`` target uses ``rir_target`` (twin) and the clean target ``rir_dp``.
+        reverb_in = None
+        is_pair_file = False
         n_room = 7 if self.volume_mode == "drop" else self.NUM_ROOM_PARAMS
         room_params = torch.zeros(n_room, dtype=torch.float32)
         _, ext = os.path.splitext(rir_this)
@@ -435,15 +439,21 @@ class MyDataset(BaseDataset):
                 extracted = self._extract_room_params(rir_dict)
                 if extracted is not None:
                     room_params = self._apply_volume_mode(extracted, rir_this, rng)
+            is_pair_file = "rir_target" in rir_dict.files
             scale_rir = rir.abs().max()
             rir /= scale_rir
             dprir /= scale_rir
-            if self.rir_corrupt is not None and getattr(self.rir_corrupt, "enabled", False):
+            if is_pair_file:
+                rir_target = torch.Tensor(rir_dict["rir_target"][0]) / scale_rir
+                reverb_in = F.fftconvolve(source, rir.squeeze(), mode="full")
+                reverb, target, targetSNR = self.gen_real_datapair(source, rir_target, dprir)
+            elif self.rir_corrupt is not None and getattr(self.rir_corrupt, "enabled", False):
                 from .rir_corrupt import corrupt_rir, peak_cut_dp
 
                 rir = corrupt_rir(rir, rng, self.rir_corrupt)
                 dprir = peak_cut_dp(rir, self.sr)
-            reverb, target, targetSNR = self.gen_real_datapair(source, rir, dprir)
+            if not is_pair_file:
+                reverb, target, targetSNR = self.gen_real_datapair(source, rir, dprir)
 
         else:
             try:
@@ -460,6 +470,8 @@ class MyDataset(BaseDataset):
         )
         reverb = reverb[beg_sample:end_sample]
         targetSNR = targetSNR[beg_sample:end_sample]
+        if reverb_in is not None:
+            reverb_in = reverb_in[beg_sample:end_sample]
 
         if noise_exist:
 
@@ -477,7 +489,7 @@ class MyDataset(BaseDataset):
 
             assert reverb.shape == noise.shape, print(reverb.shape, noise.shape)
 
-            noisy = reverb + noise
+            noisy = (reverb if reverb_in is None else reverb_in) + noise
 
         scale = noisy.abs().max()
 
@@ -488,7 +500,7 @@ class MyDataset(BaseDataset):
 
         angle_class = -1
         radius_class = -1
-        if self.localization_map:
+        if self.localization_map and not is_pair_file:
             if rir_key in self.localization_map:
                 angle_deg, radius_m = self.localization_map[rir_key]
                 angle_class = self._angle_to_class(angle_deg)
