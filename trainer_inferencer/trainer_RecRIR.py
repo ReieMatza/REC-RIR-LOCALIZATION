@@ -50,6 +50,9 @@ class Trainer(BaseTrainer):
         self.loss_w_rec = train_cfg["loss_w_rec"]
         self.loss_w_angle = train_cfg.get("loss_w_angle", 0.0)
         self.loss_w_radius = train_cfg.get("loss_w_radius", 0.0)
+        # Gradient accumulation (default 1 = unchanged). With k > 1, k micro-batches make one optimizer step;
+        # self.steps and the scheduler count optimizer steps.
+        self.grad_accum_steps = int(train_cfg.get("grad_accum_steps", 1))
 
         self.scaler = GradScaler()
         if train_cfg["loss_type"] == "RIMag":
@@ -149,13 +152,15 @@ class Trainer(BaseTrainer):
     def _train_epoch(self, epoch):
 
         loss_total = 0.0
+        accum = self.grad_accum_steps
         self.optimizer.zero_grad()
         for index, (noisy_wav, rev_wav, dp_wav, fpath, rir_path, angle_class, radius_class, room_params) in (
             enumerate(tqdm(self.train_dataloader, desc="Training"))
             if self.rank == 0
             else enumerate(self.train_dataloader)
         ):
-            self.optimizer.zero_grad()
+            if accum == 1 or index % accum == 0:
+                self.optimizer.zero_grad()
             with autocast(dtype=torch.float16, device_type="cuda"):
                 noisy_wav = noisy_wav.to(self.rank)
                 rev_wav = rev_wav.to(self.rank)
@@ -227,7 +232,11 @@ class Trainer(BaseTrainer):
                     + self.loss_w_radius * loss_radius
                 )
 
-            self.scaler.scale(loss_gd).backward(retain_graph=self.retain_graph)
+            self.scaler.scale(loss_gd / accum).backward(retain_graph=self.retain_graph)
+
+            if accum > 1 and (index + 1) % accum != 0:
+                loss_total = loss_total + loss_gd.item()
+                continue
 
             torch.nn.utils.clip_grad_norm_(
                 self.model.parameters(), self.clip_grad_norm_value
@@ -243,7 +252,7 @@ class Trainer(BaseTrainer):
 
             loss_total = loss_total + loss_gd.item()
 
-            if (index) % 100 == 0:
+            if ((index + 1) if accum > 1 else index) % 100 == 0:
 
                 if self.rank == 0:
                     self._log_metrics({

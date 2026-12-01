@@ -307,6 +307,9 @@ class BaseTrainer:
     def _set_train_mode(self):
         self.compiled_model.train()
         self.model.train()
+        for m in self.model.modules():  # see train.py meta.freeze_loc_readout_bn_eval
+            if getattr(m, "_keep_eval", False):
+                m.eval()
 
     def _set_valid_mode(self):
         torch.cuda.synchronize()

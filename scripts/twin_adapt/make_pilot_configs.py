@@ -4,8 +4,9 @@
 Training RIR list: the locked corpus training list (100 000 synthetic .npz, localization CSV kept) + the
 dechorate-arrX pair files of sources S0, S1, S2, S6, S8 (alignment-excluded pairs dropped), repeated so both
 halves have the same number of lines (the train loader samples the RIR list uniformly).
-Speech: a fixed 10 000-line subset (seed 0) of the locked training speech list, so one epoch = 2 500 steps
-at batch 4 and 8 epochs = 20 000 steps (checkpoint every epoch = every 2 500 steps).
+Speech: a fixed 10 000-line subset (seed 0) of the locked training speech list, so one epoch = 2 500 optimizer
+steps at effective batch 4 and 8 epochs = 20 000 steps (checkpoint every epoch = every 2 500 steps).
+Batch: 4 does not fit on one RTX 6000 Ada (OOM at 47.5 GB), so per-GPU batch 2 with 2-step gradient accumulation.
 """
 from __future__ import annotations
 
@@ -22,7 +23,9 @@ OUTDIR = PROJECT / "config/twin-adapt"
 PAIRS = Path("/storage/reie/data/twin-adapt-pairs")
 TRAIN_SOURCES = {"S0", "S1", "S2", "S6", "S8"}
 STEPS_PER_EPOCH = 2500
-BATCH = 4
+BATCH = 4          # effective batch (locked run: 2 per GPU x 2 GPUs)
+MICRO_BATCH = 2
+ACCUM = BATCH // MICRO_BATCH
 EPOCHS = 8
 
 
@@ -49,13 +52,15 @@ def main():
         cfg = toml.load(LOCKED)
         cfg["meta"]["freeze_loc_readout"] = True
         cfg["meta"]["freeze_loc_readout_film"] = "apply"
+        cfg["meta"]["freeze_loc_readout_bn_eval"] = True
         cfg["wandb"]["name"] = f"twin-adapt-pilot-{arm}"
         cfg["wandb"]["tags"] = ["twin-adapt", "pilot", arm]
         cfg["wandb"]["notes"] = f"twin-adapt pilot P-{arm}: start locked best.tar, loc readout + FiLM frozen, FiLM applied"
         a = cfg["dataloader"]["args"]
         a["src_pathlist"][0] = str((OUTDIR / "pilot-train-speech-10k.txt").relative_to(PROJECT))
         a["rir_pathlist"][0] = str((OUTDIR / f"pilot-train-rir-{arm}.txt").relative_to(PROJECT))
-        a["batchsize"] = [BATCH, BATCH, 1]
+        a["batchsize"] = [MICRO_BATCH, BATCH, 1]
+        cfg["trainer"]["train"]["grad_accum_steps"] = ACCUM
         a["use_room_conditioning"] = True
         cfg["optimizer"]["args"]["lr"] = 1e-4
         cfg["scheduler"]["args"]["T_max"] = STEPS_PER_EPOCH * EPOCHS

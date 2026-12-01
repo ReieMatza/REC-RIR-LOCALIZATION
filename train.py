@@ -87,6 +87,19 @@ def entry(rank, config, resume, start_ckpt):
             raise ValueError(f"freeze_loc_readout_film must be 'follow' or 'apply', got {film_mode!r}")
         print(f"Freeze loc readout: FiLM {'APPLIED (frozen)' if use_rc else 'NOT applied'} "
               f"[freeze_loc_readout_film={film_mode}, use_room_conditioning={use_rc}]")
+        # meta.freeze_loc_readout_bn_eval (default false = unchanged): keep BatchNorm layers inside the frozen
+        # modules in eval mode during training, so their running statistics stay those of the checkpoint
+        # (frozen parameters alone do not stop BN running_mean/var from updating in train mode).
+        if config["meta"].get("freeze_loc_readout_bn_eval", False):
+            n_bn = 0
+            for name, mod in model.named_modules():
+                lname = name.lower()
+                frozen = ("film" in lname or lname.startswith("angle_fc") or lname.startswith("radius_head")
+                          or lname.startswith("embedding_1dconv"))
+                if frozen and isinstance(mod, torch.nn.modules.batchnorm._BatchNorm):
+                    mod._keep_eval = True
+                    n_bn += 1
+            print(f"Freeze loc readout: {n_bn} BatchNorm layer(s) in frozen modules kept in eval mode")
 
     dataloader = initialize_module(
         config["dataloader"]["path"], args=config["dataloader"]["args"]

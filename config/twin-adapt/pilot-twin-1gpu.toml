@@ -8,6 +8,7 @@ cudnn_enable = true
 use_torch_compile = false
 freeze_loc_readout = true
 freeze_loc_readout_film = "apply"
+freeze_loc_readout_bn_eval = true
 
 [wandb]
 project = "rec-rir-localization"
@@ -56,7 +57,7 @@ max_rad_value = 13.0
 rad_resolution = 0.25
 snr_range = [ 5, 20,]
 seq_lenlist = [ 4.0, 6.0, 4.0,]
-batchsize = [ 4, 4, 1,]
+batchsize = [ 2, 4, 1,]
 num_workers = 4
 seeds = [ 2022, 2023, 2024,]
 pin_memory = true
@@ -88,6 +89,7 @@ loss_type = "RIMag"
 angle_label_smoothing_sigma = 10.0
 radius_label_smoothing_sigma = 2.0
 retain_graph = true
+grad_accum_steps = 2
 
 [trainer.validation]
 interval = 1

@@ -32,7 +32,7 @@ while pgrep -f "phase0_windows.py eval --device cuda:$GPU" > /dev/null || pgrep 
 done
 
 mkdir -p $RUN
-status "Phase 2: P-$ARM training started on GPU$GPU (batch 4 on 1 GPU, effective batch 4; 8 epochs x 2500 steps; cap 12 h)."
+status "Phase 2: P-$ARM training started on GPU$GPU (per-GPU batch 2 x 2-step grad accumulation = effective batch 4; 8 epochs x 2500 optimizer steps; cap 12 h)."
 CUDA_VISIBLE_DEVICES=$GPU timeout 12h $TR --standalone --nnodes=1 --nproc_per_node=1 train.py \
   -c config/twin-adapt/pilot-$ARM-1gpu.toml -p $RUN -s $LOCKED > $RUN/train.log 2>&1
 RC=$?
