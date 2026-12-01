@@ -186,3 +186,29 @@ python scripts/twin_adapt/test_pair_dataset.py
 
 - Nothing in phase 1 is left undone. Phase 0 (evaluation only) is still running on both GPUs; its report
   follows when the 18 conditions are evaluated.
+
+## Author decisions (2026-12-01) and their implementation
+
+1. **Held-out-source reference.** For G2 criterion 3, arm B's phase-5 criterion and every held-out-source
+   comparison (phase 3 included), the reference is a constant per room configuration and microphone, fitted on
+   the **training sources S0, S1, S2, S6, S8** (median of their true angles; same for distance), applied to
+   S3 + S7 (`eval_ckpt.trainsrc_constant`). On A0/A1 S3 + S7 it scores **43.16° raw / 33.69° folded /
+   0.90 m** (220 RIRs). Reported next to it: the old per-microphone constant of the same RIRs, **11.53°
+   (oracle, not a gate)**, and the twin, **20.37° clip-level / 18.33° RIR-median (ceiling)**. The locked model
+   on measured S3 + S7: 68.04° clip / 65.97° RIR-median, edge fraction 0.61.
+   For phase 3, each fold's reference uses the six sources that are not held out in that fold.
+   *How the 35.4° of the existing "microphones and sources held out" run (`a6-dechorate-micsrc-s2033`) was
+   computed:* `eval_but.grouped_metrics`, called by `train_but_loso._pool` on the pooled test clips of the 3
+   folds (220 test RIRs = 3 folds × 22 held-out-mic positions × 4 held-out sources, 20 clips each). For each
+   microphone position (room configuration / microphone) it takes the constant on a 1° grid that minimises the
+   clip MAE over that position's **own test clips** (i.e. the median of the held-out sources' true angles), then
+   averages the errors weighted by clips. It is therefore an oracle fitted on the test RIRs, of the same kind as
+   the 11.5° above.
+2. **G1 replaced.** A BUT room is used if its geometry-consistency share is ≥ 0.8 and it is a shoebox.
+   Share = fraction of pairs with |(BUT measured distance − stated-geometry distance) − global median (−0.565 m)|
+   ≤ 0.686 m (2 ms at 343 m/s). Used: **C236 (0.894), L207 (0.853), L212 (0.897), Q301 (0.882)**; Room112
+   (0.806) excluded as L-shaped; all others < 0.8 (`phase1/but_geometry_consistency.csv`). Within these rooms
+   only pairs passing the 2 ms rule: arm A trains on **C236 203 + L207 170 + Q301 49 = 422 pairs** and holds out
+   **L212 (108 pairs)** for its selection metric. Arm A is exploratory: its twins are verified only for the
+   direct path. Arm B uses `dechorate-arrX` only (1021 pairs of S0, S1, S2, S6, S8).
+3. Tables give both per-RIR-median and clip-level values, labelled.

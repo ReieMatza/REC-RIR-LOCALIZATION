@@ -17,6 +17,18 @@ open(p, "w").write("\n".join(lines[:2] + [f"- {t} {sys.argv[1]}"] + lines[2:]))
 EOF
 }
 while pgrep -f "bash scripts/twin_adapt/run_pilot_chain.sh" > /dev/null; do sleep 120; done
+# Gate G2 (author revision of criterion 3 on 2026-12-01). If it passes, phase 4 starts at once on both GPUs
+# (arm A on GPU0, arm B on GPU1); phase 0 and phase 3 wait until phase 4 has finished.
+if $PY scripts/twin_adapt/g2_decide.py > /storage/reie/experiments/twin-adapt/phase2_g2.log 2>&1; then
+  status "Gate G2 PASSED (phase2/g2.json). Phase 4 starts: arm A GPU0, arm B GPU1."
+  $PY scripts/twin_adapt/run_phase4_arm.py --arm A --gpu 0 > /storage/reie/experiments/twin-adapt/phase4_A.log 2>&1 &
+  PA=$!
+  $PY scripts/twin_adapt/run_phase4_arm.py --arm B --gpu 1 > /storage/reie/experiments/twin-adapt/phase4_B.log 2>&1 &
+  PB=$!
+  wait $PA $PB
+else
+  status "Gate G2 FAILED or not computable (phase2/g2.json, phase2_g2.log). Phase 4 not started."
+fi
 status "Phase 0: resuming the 16 hybrid conditions on both GPUs (pilot chains done)."
 CUDA_VISIBLE_DEVICES=0 $PY scripts/twin_adapt/phase0_windows.py eval --device cuda:0 --conditions \
   twin_le_T5 twin_le_T10 twin_le_T15 twin_le_T20 twin_le_T30 twin_le_T50 twin_in_0_5 twin_in_5_10 > $L/eval_r0.log 2>&1 &

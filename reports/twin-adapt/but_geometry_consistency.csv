@@ -1,0 +1,10 @@
+room,n,share,L_shaped,pairs_pass_2ms_rule,used,role
+Hotel_SkalskyDvur_ConferenceRoom2,124,0.25,False,28,False,-
+Hotel_SkalskyDvur_Room112,155,0.8064516129032258,True,69,False,-
+VUT_FIT_C236,310,0.8935483870967742,False,203,True,arm A train
+VUT_FIT_D105,186,0.7258064516129032,False,116,False,-
+VUT_FIT_E112,62,0.16129032258064516,False,13,False,-
+VUT_FIT_L207,279,0.8530465949820788,False,170,True,arm A train
+VUT_FIT_L212,155,0.896774193548387,False,108,True,arm A held out (selection)
+VUT_FIT_L227,310,0.44516129032258067,False,101,False,-
+VUT_FIT_Q301,93,0.8817204301075269,False,49,True,arm A train

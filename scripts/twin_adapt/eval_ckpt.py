@@ -212,14 +212,47 @@ def load_preds(csv_path: Path) -> pd.DataFrame:
     return df
 
 
-def block(df: pd.DataFrame) -> dict:
+TRAIN_SOURCES = ("S0", "S1", "S2", "S6", "S8")
+_TRUTH = None
+
+
+def truth_table(root: Path = Path("/storage/reie/data/dechorate-arr01")) -> pd.DataFrame:
+    """True angle/radius of every A0/A1 RIR (rotated frame, as eval_but computes them)."""
+    global _TRUTH
+    if _TRUTH is None:
+        from scripts.eval_but import load_rotated_but_entries
+        rows = []
+        for e in load_rotated_but_entries(root):
+            room, mic, src = _parts(e["rir_path"])
+            rows.append({"room": room, "mic": mic, "source": src,
+                         "ga": float(e["angle_deg"]), "gr": float(e["radius_m"])})
+        _TRUTH = pd.DataFrame(rows)
+    return _TRUTH
+
+
+def trainsrc_constant(g: pd.DataFrame, train_sources=TRAIN_SOURCES) -> dict:
+    """Constant per (room configuration, microphone) = median of the true angle (distance) of the TRAINING
+    sources at that microphone, applied to the evaluated RIRs (g: one row per RIR with room, mic, ga, gr).
+    This is the reference for held-out-source comparisons (author decision 2026-12-01)."""
+    t = truth_table()
+    t = t[t.source.isin(train_sources)].groupby(["room", "mic"]).agg(ca=("ga", "median"), cr=("gr", "median"))
+    m = g.join(t, on=["room", "mic"])
+    ok = m.ca.notna()
+    return {"trainsrc_const_raw_mae_deg": float((m.ca[ok] - m.ga[ok]).abs().mean()),
+            "trainsrc_const_fold_mae_deg": float(fold_err(m.ca[ok].values, m.ga[ok].values).mean()),
+            "trainsrc_const_dist_mae_m": float((m.cr[ok] - m.gr[ok]).abs().mean()),
+            "trainsrc_const_n_rirs": int(ok.sum()), "trainsrc_const_sources": list(train_sources)}
+
+
+def block(df: pd.DataFrame, train_sources=None) -> dict:
     """Clip-level raw/folded/distance MAE; edge fraction and correlations from per-RIR medians."""
     if len(df) == 0:
         return {"n_rirs": 0}
     g = df.groupby("rir_path").agg(pa=("pred_angle_deg", "median"), ga=("gt_angle_deg", "first"),
                                     pr=("pred_radius_m", "median"), gr=("gt_radius_m", "first"),
                                     room=("room", "first"), mic=("mic", "first"))
-    # best per-microphone constant: per (room configuration, microphone) median of true values on these RIRs
+    # "const_*" = ORACLE per-microphone constant: per (room configuration, microphone) median of the true values
+    # of these same RIRs (not a gate for held-out sources; see trainsrc_constant)
     const_a = g.groupby(["room", "mic"]).ga.transform("median")
     const_r = g.groupby(["room", "mic"]).gr.transform("median")
     return {
@@ -235,6 +268,7 @@ def block(df: pd.DataFrame) -> dict:
         "const_raw_mae_deg": float((const_a - g.ga).abs().mean()),
         "const_fold_mae_deg": float(fold_err(const_a.values, g.ga.values).mean()),
         "const_dist_mae_m": float((const_r - g.gr).abs().mean()),
+        **(trainsrc_constant(g, train_sources) if train_sources else {}),
     }
 
 
@@ -243,13 +277,14 @@ def metrics(preds_csv: Path, shuffle_csv: Path = None) -> dict:
     sh = load_preds(shuffle_csv) if shuffle_csv and Path(shuffle_csv).is_file() else None
     groups = {"overall": df, "without_S8": df[df.source != "S8"], "heldout_S3_S7": df[df.source.isin(HELDOUT)],
               "heldout_S3_S7_without_S8": df[df.source.isin(HELDOUT)]}
-    out = {k: block(v) for k, v in groups.items() if len(v)}
+    ts = {"heldout_S3_S7": TRAIN_SOURCES, "heldout_S3_S7_without_S8": TRAIN_SOURCES}
+    out = {k: block(v, ts.get(k)) for k, v in groups.items() if len(v)}
     out["by_source"] = {s: block(v) for s, v in df.groupby("source")}
     out["by_array"] = {a: block(v) for a, v in df.groupby("array")}
     out["by_room"] = {r: block(v) for r, v in df.groupby("room")}
     if sh is not None:
         shg = {"overall": sh, "without_S8": sh[sh.source != "S8"], "heldout_S3_S7": sh[sh.source.isin(HELDOUT)]}
-        out["permuted_metadata"] = {k: block(v) for k, v in shg.items() if len(v)}
+        out["permuted_metadata"] = {k: block(v, ts.get(k)) for k, v in shg.items() if len(v)}
     return out
 
 
@@ -257,7 +292,9 @@ def flat_row(m: dict, key: str) -> dict:
     b = m.get(key, {})
     p = m.get("permuted_metadata", {}).get(key, {})
     return {"raw": b.get("raw_mae_deg"), "fold": b.get("fold_mae_deg"), "dist": b.get("dist_mae_m"),
-            "edge": b.get("edge_fraction"), "corr_a": b.get("corr_angle"), "const_raw": b.get("const_raw_mae_deg"),
+            "edge": b.get("edge_fraction"), "corr_a": b.get("corr_angle"),
+            "trainsrc_const_raw": b.get("trainsrc_const_raw_mae_deg"), "oracle_const_raw": b.get("const_raw_mae_deg"),
+            "raw_rir_median": b.get("raw_mae_deg_rir_median"),
             "const_dist": b.get("const_dist_mae_m"), "perm_raw": p.get("raw_mae_deg"), "n_rirs": b.get("n_rirs")}
 
 

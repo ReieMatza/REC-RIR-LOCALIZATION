@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-01T20:44Z Author decisions applied: G2-3 reference = training-source constant (43.16 deg on S3+S7; oracle 11.53 not a gate; twin 20.37 ceiling). G1 replaced: BUT rooms C236, L207, Q301 (arm A train, 422 pairs), L212 held out (108). Arm B dechorate-arrX only. Queue now: pilots -> G2 (auto) -> phase 4 if pass -> phase 0 -> phase 3.
 - 2026-12-01T20:09Z Queued: phase 0 resume (14 conditions) after the pilot chains; then phase 3 source-holdout folds (7 folds, both GPUs).
 - 2026-12-01T20:09Z Phase 2: P-meas relaunched (first launch lost its run folder to a cleanup race in my command; no training had happened).
 - 2026-12-01T20:09Z Phase 2 fixes before relaunch: batch 4 OOM on one Ada -> per-GPU batch 2 x 2-step accumulation (36.6 GB peak); frozen BatchNorm (embedding_1dconv.bn1) now kept in eval mode, verified all 73 frozen tensors bit-identical after 50 steps.
