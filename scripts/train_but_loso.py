@@ -86,6 +86,8 @@ def _fold_key(row: dict, split: str) -> str:
         return _array_key(row)
     if split == "room":
         return str(row["room"])
+    if split == "source":  # twin-adapt phase 3: each source (loudspeaker) held out once, all rooms/mics
+        return _source_id(row)
     return str(row["group_key"])
 
 
@@ -855,7 +857,7 @@ def main() -> None:
     p.add_argument("--freeze", choices=("heads", "none"), default="heads")
     p.add_argument(
         "--split",
-        choices=("mic", "room", "array", "mic80", "micfrac", "micsrc", "kshot", "rt60"),
+        choices=("mic", "room", "array", "mic80", "micfrac", "micsrc", "kshot", "rt60", "source"),
         default="mic",
         help=(
             "Hold out a microphone, room, array, 80/20 mic-id fold, mic-fraction "
@@ -1031,11 +1033,13 @@ def main() -> None:
         split_name = (
             "LORO" if args.split == "room"
             else "array hold-out" if args.split == "array"
+            else "source hold-out" if args.split == "source"
             else "LOSO"
         )
         wandb_group = args.wandb_group.strip() or (
             f"{tag}-loro-fewshot" if args.split == "room"
             else f"{tag}-array-fewshot" if args.split == "array"
+            else f"{tag}-source-fewshot" if args.split == "source"
             else f"{tag}-loso-fewshot"
         )
 
