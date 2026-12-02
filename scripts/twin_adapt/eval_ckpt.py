@@ -150,15 +150,22 @@ def synth_guard(ckpt: Path, device: str, n: int = 1000, batch=32):
 
 # ----------------------------------------------------------------------------------------------- dEchorate
 def subset_tree(name: str, root: Path, sources) -> Path:
-    """Symlink tree of root restricted to the given sources (sample dirs .../<room>/<mic>/<S>)."""
+    """Tree of root restricted to the given sources. Sample dirs are real directories (Path.rglob does not
+    follow directory symlinks); inside them rotated_metadata.json and RIR/ are symlinks to the original."""
     out = EVAL_TREES / name
-    if out.exists():
+    if (out / "_complete").exists():
         return out
     for mp in sorted(root.rglob("rotated_metadata.json")):
         rel = mp.parent.relative_to(root)
         if rel.parts[-1] in sources:
-            (out / rel).parent.mkdir(parents=True, exist_ok=True)
-            os.symlink(mp.parent.resolve(), out / rel)
+            d = out / rel
+            d.mkdir(parents=True, exist_ok=True)
+            for f in ("rotated_metadata.json", "RIR"):
+                if not (d / f).exists():
+                    os.symlink((mp.parent / f).resolve(), d / f)
+    n = len(list(out.rglob("rotated_metadata.json")))
+    assert n > 0, f"empty subset tree {out}"
+    (out / "_complete").write_text(str(n))
     return out
 
 

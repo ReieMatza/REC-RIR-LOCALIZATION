@@ -1,5 +1,26 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-02T02:32Z Phase 2: held-out S3+S7 dEchorate evals failed for all checkpoints (symlinked subset tree not walked by rglob); fixed, re-running all 17.
+- 2026-12-02T02:24Z Phase 2: P-twin checkpoint epoch8 (step 20000) evaluated.
+- 2026-12-02T02:18Z Phase 2: P-twin checkpoint epoch7 (step 17500) evaluated.
+- 2026-12-02T02:13Z Phase 2: P-twin checkpoint epoch6 (step 15000) evaluated.
+- 2026-12-02T02:07Z Phase 2: P-twin checkpoint epoch5 (step 12500) evaluated.
+- 2026-12-02T02:05Z Phase 2: P-meas last checkpoint evaluated on all A0/A1 sources. Chain done.
+- 2026-12-02T02:02Z Phase 2: P-twin checkpoint epoch4 (step 10000) evaluated.
+- 2026-12-02T01:56Z Phase 2: P-twin checkpoint epoch3 (step 7500) evaluated.
+- 2026-12-02T01:51Z Phase 2: P-twin checkpoint epoch2 (step 5000) evaluated.
+- 2026-12-02T01:46Z Phase 2: P-twin checkpoint epoch1 (step 2500) evaluated.
+- 2026-12-02T01:38Z Phase 2: step 0 (locked model) evaluated.
+- 2026-12-02T01:04Z Phase 2: P-meas checkpoint epoch8 (step 20000) evaluated.
+- 2026-12-02T00:58Z Phase 2: P-meas checkpoint epoch7 (step 17500) evaluated.
+- 2026-12-02T00:52Z Phase 2: P-meas checkpoint epoch6 (step 15000) evaluated.
+- 2026-12-02T00:47Z Phase 2: P-meas checkpoint epoch5 (step 12500) evaluated.
+- 2026-12-02T00:41Z Phase 2: P-meas checkpoint epoch4 (step 10000) evaluated.
+- 2026-12-02T00:35Z Phase 2: P-meas checkpoint epoch3 (step 7500) evaluated.
+- 2026-12-02T00:31Z Phase 2: P-twin training ended (exit 0; 124 = 12 h cap), last checkpoint epoch8 = step 20000.
+- 2026-12-02T00:30Z Phase 2: P-meas checkpoint epoch2 (step 5000) evaluated.
+- 2026-12-02T00:26Z Phase 2: P-meas checkpoint epoch1 (step 2500) evaluated.
+- 2026-12-02T00:19Z Phase 2: P-meas training ended (exit 0; 124 = 12 h cap), last checkpoint epoch8 = step 20000.
 - 2026-12-01T20:44Z Author decisions applied: G2-3 reference = training-source constant (43.16 deg on S3+S7; oracle 11.53 not a gate; twin 20.37 ceiling). G1 replaced: BUT rooms C236, L207, Q301 (arm A train, 422 pairs), L212 held out (108). Arm B dechorate-arrX only. Queue now: pilots -> G2 (auto) -> phase 4 if pass -> phase 0 -> phase 3.
 - 2026-12-01T20:09Z Queued: phase 0 resume (14 conditions) after the pilot chains; then phase 3 source-holdout folds (7 folds, both GPUs).
 - 2026-12-01T20:09Z Phase 2: P-meas relaunched (first launch lost its run folder to a cleanup race in my command; no training had happened).
