@@ -1,5 +1,10 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-02T08:02Z Phase 2 report written (reports/phase2.md). G2 FAILED: loss -40.2 % (pass), synth 18.03 deg (pass), edge 0.26 (pass), raw S3+S7 56.1 deg vs training-source constant 43.16 (fail), P-twin 56.1 vs P-meas 44.6 (fail). Phase 4 not started.
+- 2026-12-02T06:10Z Phase 0: resuming the 16 hybrid conditions on both GPUs (pilot chains done).
+- 2026-12-02T06:10Z Gate G2 FAILED or not computable (phase2/g2.json, phase2_g2.log). Phase 4 not started.
+- 2026-12-02T06:10Z Phase 2: held-out S3+S7 evals redone for step 0 and all 16 pilot checkpoints.
+- 2026-12-02T03:26Z Phase 2: P-twin last checkpoint evaluated on all A0/A1 sources. Chain done.
 - 2026-12-02T02:32Z Phase 2: held-out S3+S7 dEchorate evals failed for all checkpoints (symlinked subset tree not walked by rglob); fixed, re-running all 17.
 - 2026-12-02T02:24Z Phase 2: P-twin checkpoint epoch8 (step 20000) evaluated.
 - 2026-12-02T02:18Z Phase 2: P-twin checkpoint epoch7 (step 17500) evaluated.

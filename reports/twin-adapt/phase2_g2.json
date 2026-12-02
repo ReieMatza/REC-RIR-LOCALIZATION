@@ -1,0 +1,36 @@
+{
+  "G2_pass": false,
+  "p_twin_epoch": 8,
+  "p_meas_epoch": 8,
+  "criteria": {
+    "1_heldout_loss_10pct_below_step0": {
+      "value": 0.6634613127874521,
+      "step0": 1.109940056184617,
+      "rel_change": -0.4022548253028376,
+      "pass": true
+    },
+    "2_synth_guard_within_2deg": {
+      "value": 18.027000427246094,
+      "locked": 19.26300048828125,
+      "pass": true
+    },
+    "3a_edge_fraction_le_0.35": {
+      "value": 0.2636363636363636,
+      "pass": true
+    },
+    "3b_raw_below_trainsrc_constant": {
+      "value_clip": 56.102491500000006,
+      "value_rir_median": 54.098405909090914,
+      "trainsrc_constant": 43.15569500000001,
+      "oracle_constant_not_a_gate": 11.534574999999997,
+      "pass": false
+    },
+    "4_twin_5deg_below_meas": {
+      "twin_clip": 56.102491500000006,
+      "meas_clip": 44.55124495454545,
+      "twin_rir_median": 54.098405909090914,
+      "meas_rir_median": 42.000292272727265,
+      "pass": false
+    }
+  }
+}
