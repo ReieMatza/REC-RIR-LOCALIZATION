@@ -1,5 +1,7 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-02T19:44Z PAUSED (GPUs freed for another task): phase 3 (folds 0, 1 done; 2-6 remain) and non-specular test (C4_W5, R-meas_W10, C4_W10 + report remain). Resume steps: PAUSED_RESUME.md.
+- 2026-12-02T17:15Z Non-specular early energy test (EXPERIMENTS_NONSPECULAR.md) started: evaluation only, alongside phase 3.
 - 2026-12-02T16:25Z Near-wall echo test done: REFUTED (E3 twin echo removed edge 0.03; synthetic echo -40 dB edge 0.06 vs base rate 0.09; E1 measured echo raised edge 0.67 vs 0.66). Report reports/nearwall-echo/report.md.
 - 2026-12-02T13:02Z Near-wall echo test (EXPERIMENTS_NEARWALL_ECHO.md) started: evaluation only, alongside phase 3.
 - 2026-12-02T11:49Z Phase 3 restarted from scratch: permuted-metadata scoring gave each test row its own metadata in the source-holdout split (train_but_loso._attach_donors picked the test mic itself as donor); fixed (next other mic position), existing splits unaffected. ~1.5 h of fold 0/1 training discarded.
