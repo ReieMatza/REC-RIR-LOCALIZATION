@@ -1,5 +1,7 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-02T16:25Z Near-wall echo test done: REFUTED (E3 twin echo removed edge 0.03; synthetic echo -40 dB edge 0.06 vs base rate 0.09; E1 measured echo raised edge 0.67 vs 0.66). Report reports/nearwall-echo/report.md.
+- 2026-12-02T13:02Z Near-wall echo test (EXPERIMENTS_NEARWALL_ECHO.md) started: evaluation only, alongside phase 3.
 - 2026-12-02T11:49Z Phase 3 restarted from scratch: permuted-metadata scoring gave each test row its own metadata in the source-holdout split (train_but_loso._attach_donors picked the test mic itself as donor); fixed (next other mic position), existing splits unaffected. ~1.5 h of fold 0/1 training discarded.
 - 2026-12-02T11:49Z Phase 3: source-holdout heads-only few-shot started (folds 0,2,4,6 on GPU0; 1,3,5 on GPU1).
 - 2026-12-02T11:48Z Phase 0 report written (reports/phase0.md): no single window restores the model; measured first 5 ms alone raises twin edge fraction 0.02->0.53; edge < 0.25 only with twin over the first 50 ms. Phase 3 running (fold 0 S0 on GPU0, fold 1 S1 on GPU1, ~5 h per fold).
