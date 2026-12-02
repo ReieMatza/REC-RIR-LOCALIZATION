@@ -1,5 +1,8 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-02T11:48Z Phase 0 report written (reports/phase0.md): no single window restores the model; measured first 5 ms alone raises twin edge fraction 0.02->0.53; edge < 0.25 only with twin over the first 50 ms. Phase 3 running (fold 0 S0 on GPU0, fold 1 S1 on GPU1, ~5 h per fold).
+- 2026-12-02T10:14Z Phase 3: source-holdout heads-only few-shot started (folds 0,2,4,6 on GPU0; 1,3,5 on GPU1).
+- 2026-12-02T10:13Z Phase 0: all conditions evaluated; table at phase0/phase0_table.csv.
 - 2026-12-02T08:02Z Phase 2 report written (reports/phase2.md). G2 FAILED: loss -40.2 % (pass), synth 18.03 deg (pass), edge 0.26 (pass), raw S3+S7 56.1 deg vs training-source constant 43.16 (fail), P-twin 56.1 vs P-meas 44.6 (fail). Phase 4 not started.
 - 2026-12-02T06:10Z Phase 0: resuming the 16 hybrid conditions on both GPUs (pilot chains done).
 - 2026-12-02T06:10Z Gate G2 FAILED or not computable (phase2/g2.json, phase2_g2.log). Phase 4 not started.
