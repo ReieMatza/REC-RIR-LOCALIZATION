@@ -586,7 +586,14 @@ def _attach_donors(test_entries: list[dict], donor_entries: list[dict]) -> list[
     for i, row in enumerate(test_entries):
         cloned = dict(row)
         cloned.pop("_film_row", None)
-        donor = groups[i % len(groups)]
+        own = row["group_key"]
+        if own in first:
+            # Test mic is also a train mic (e.g. source hold-out): take the next *other* mic position,
+            # otherwise the "shuffled" vector would be the row's own metadata. Splits that hold out mics
+            # never reach this branch, so their behaviour is unchanged.
+            donor = groups[(groups.index(own) + 1) % len(groups)]
+        else:
+            donor = groups[i % len(groups)]
         cloned["_film_row"] = first[donor]
         out.append(cloned)
     return out
