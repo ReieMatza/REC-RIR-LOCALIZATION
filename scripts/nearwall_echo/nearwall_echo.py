@@ -46,6 +46,8 @@ TEST_LIST = REPO / "config/rir-uniform-angle-fullroom-edge-y0-band-min03-ow02-w0
 TRAIN_LIST = REPO / "config/rir-uniform-angle-fullroom-edge-y0-band-min03-ow02-w09-miczfree-s2033/reie-train-rir.txt"
 SYN_CACHE = Path("/storage/reie/experiments/a4a-metadata-importance-full-test/full_test_cache_c2.pt")
 PHASE0 = Path("/storage/reie/experiments/twin-adapt/phase0/evals")
+# C2 held-out lists: committed in 0fb6b1f (not on this branch); extracted with `git show 0fb6b1f:config/<f>`.
+C2 = OUT / "c2_lists"
 
 HALF, EDGE = 0.3e-3, 0.1e-3           # echo window +-0.3 ms, raised-cosine edges 0.1 ms
 DHALF = 0.5e-3                       # direct pulse +-0.5 ms (E4)
@@ -319,11 +321,23 @@ def part2c_eval(device):
     dl = cfg["dataloader"]["args"]
     model, _, _, _ = ev.load_model(CKPT, device)
     tf = initialize_module(cfg["acoustic"]["path"], cfg["acoustic"]["args"])
+    # check: the extracted lists reproduce the cached round-2 test inputs (first 16 clips of the full test set)
+    c = torch.load(str(SYN_CACHE), map_location="cpu")
+    full, _ = _build_eval_dataloader(cfg, snr_range=[5, 20], rir_pathlist=str(TEST_LIST),
+                                     src_pathlist=str(C2 / "reie_test_speech_heldout_c2.txt"),
+                                     noise_pathlist=str(C2 / "reie_test_noise_heldout_c2.txt"),
+                                     batchsize=16, seed=int(dl["seeds"][2]), seq_len=float(dl["seq_lenlist"][2]), num_workers=0)
+    b0 = next(iter(full))
+    x0 = tf.preprocess(tf.stft(b0[0], output_type="complex")).float()
+    diff = float((x0 - c["input_ft"][:16].float()).abs().max())
+    (root / "c2_cache_check.json").write_text(json.dumps({"max_abs_diff_first16_input_ft": diff}))
+    print("c2 lists vs cache, max |diff| of first 16 inputs:", diff, flush=True)
+    del c
     res = {}
     for name in ("ref", "m6", "m12", "m40", "control_m40"):
         loader, _ = _build_eval_dataloader(cfg, snr_range=[5, 20], rir_pathlist=str(root / f"{name}.txt"),
-                                           src_pathlist=str(REPO / "config/reie_test_speech_heldout_c2.txt"),
-                                           noise_pathlist=str(REPO / "config/reie_test_noise_heldout_c2.txt"),
+                                           src_pathlist=str(C2 / "reie_test_speech_heldout_c2.txt"),
+                                           noise_pathlist=str(C2 / "reie_test_noise_heldout_c2.txt"),
                                            batchsize=16, seed=int(dl["seeds"][2]), seq_len=float(dl["seq_lenlist"][2]),
                                            num_workers=2)
         rows = []
@@ -451,7 +465,7 @@ def report():
     share += f". (All training RIRs incl. overlapping: p1 {np.percentile(tr_all, 1):.3f}, p5 {np.percentile(tr_all, 5):.3f}.)"
 
     # part 2b
-    b = pd.read_csv(OUT / "part2b_preds.csv")
+    b = pd.read_csv(OUT / "part2b_preds.csv").rename(columns={"gt": "gt_a", "pred": "pred_a"})
     lm = json.loads((OUT / "part2b_meta.json").read_text())["label_match_fraction"]
     p2b = []
     for key, lab in (("a", "echo level a"), ("tau_ms", "delay tau (ms)")):
@@ -459,16 +473,16 @@ def report():
         p2b += [f"\nBinned by {lab} (5 quantile bins, all 5000 test RIRs, one clip each):\n",
                 "| bin | n | raw MAE | folded MAE | edge (pred) | edge (true angles, base rate) |", "|---|---|---|---|---|---|"]
         for iv, gg in b.groupby("bin", observed=True):
-            p2b.append(f"| {iv} | {len(gg)} | {(gg.pred - gg.gt).abs().mean():.1f} | {fold(gg.pred, gg.gt).mean():.1f} | "
-                       f"{edge(gg.pred):.2f} | {edge(gg.gt):.2f} |")
+            p2b.append(f"| {iv} | {len(gg)} | {(gg.pred_a - gg.gt_a).abs().mean():.1f} | {fold(gg.pred_a, gg.gt_a).mean():.1f} | "
+                       f"{edge(gg.pred_a):.2f} | {edge(gg.gt_a):.2f} |")
 
     # part 2c
     r2c = {}
     for n in ("ref", "m6", "m12", "m40", "control_m40"):
-        d = pd.read_csv(OUT / f"part2c/preds_{n}.csv")
-        r2c[n] = {"n": len(d), "raw": float((d.pred - d.gt).abs().mean()), "fold": float(fold(d.pred, d.gt).mean()),
-                  "dist": float((d.pred_rad - d.gt_rad).abs().mean() * 0.25), "edge": edge(d.pred), "edge_true": edge(d.gt),
-                  "corr": float(np.corrcoef(d.pred, d.gt)[0, 1])}
+        d = pd.read_csv(OUT / f"part2c/preds_{n}.csv").rename(columns={"gt": "gt_a", "pred": "pred_a"})
+        r2c[n] = {"n": len(d), "raw": float((d.pred_a - d.gt_a).abs().mean()), "fold": float(fold(d.pred_a, d.gt_a).mean()),
+                  "dist": float((d.pred_rad - d.gt_rad).abs().mean() * 0.25), "edge": edge(d.pred_a), "edge_true": edge(d.gt_a),
+                  "corr": float(np.corrcoef(d.pred_a, d.gt_a)[0, 1])}
     lab2c = {"ref": "unedited (reference)", "m6": "echo −6 dB", "m12": "echo −12 dB", "m40": "echo −40 dB",
              "control_m40": "control: −40 dB on shifted window"}
     p2c = ["| condition | n | raw MAE | folded MAE | dist MAE (m) | edge | edge base rate | r(angle) |", "|---|---|---|---|---|---|---|---|"]
