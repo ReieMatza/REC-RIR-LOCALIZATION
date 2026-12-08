@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-08T19:20Z Planner: answers to the distillation pre-launch questions in reports/distill/ANSWERS.md (criteria 1 and 3 amended; pre-flight teacher check added; defaults 3-8 accepted).
 - 2026-12-08T18:51Z Distillation pilot (EXPERIMENTS_DISTILL.md, replaces the non-specular test): questions to planner/author before launch, reports/distill/QUESTIONS.md (criterion 1 met by the training-source constant itself, r=0.771; criterion 3 permutation moves the mic 4-10 cm for 80% of RIRs; reference without S8 = 45.77 deg on 220 RIRs). Nothing launched; building scripts/distill/ meanwhile.
 - 2026-12-02T19:44Z PAUSED (GPUs freed for another task): phase 3 (folds 0, 1 done; 2-6 remain) and non-specular test (C4_W5, R-meas_W10, C4_W10 + report remain). Resume steps: PAUSED_RESUME.md.
 - 2026-12-02T17:15Z Non-specular early energy test (EXPERIMENTS_NONSPECULAR.md) started: evaluation only, alongside phase 3.
