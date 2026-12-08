@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-08T20:14Z Distill: launched D (GPU 0, then D-film) and L (GPU 1) with scripts/distill/run_arms.sh at commit d7228f6 (within-mic r on per-RIR medians, ANSWERS.md 9); one evaluation watcher per arm; outputs /storage/reie/experiments/distill/{D,L,Dfilm}. Step-0 (locked) evaluation running on GPU 1.
 - 2026-12-08T20:15Z Planner: pre-flight check 2b resolved with option (a), within-microphone r on per-RIR medians (teacher 0.676, passes); launch D and L. reports/distill/ANSWERS.md section 9.
 - 2026-12-08T19:35Z Distill pre-flight: polarity check passes (rir_target 21.12 vs exact 21.01 deg raw, same 191 RIRs); D-film identity passes (max diff 0.0); sigma saved; teacher ceiling FAILS on within-mic r (clip level 0.538 < 0.6; sign acc 0.951 passes; per-RIR-median r would be 0.676). Per ANSWERS.md: no arm launched, waiting for a decision. reports/distill/PREFLIGHT.md. Code e01d892. Also reports/handoff-stock.md.
 - 2026-12-08T19:20Z Planner: answers to the distillation pre-launch questions in reports/distill/ANSWERS.md (criteria 1 and 3 amended; pre-flight teacher check added; defaults 3-8 accepted).
