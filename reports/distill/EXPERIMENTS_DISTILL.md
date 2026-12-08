@@ -141,7 +141,7 @@ accuracy of d, within-microphone r, raw with metadata swapped between arrays; sy
 1. **Polarity / teacher on the stored twin.** The locked model on `rir_target` and on the original `exact` twin,
    for the same 191 S3 + S7 pairs: raw angle MAE must agree within 1°. Otherwise report and wait.
 2. **Teacher ceiling for criterion 1.** For the locked model on `rir_target` (191 pairs), compute the sign
-   accuracy of d and the within-microphone r (definitions below). If the sign accuracy is below 0.85 or the
+   accuracy of d and the within-microphone r (definitions below; per-RIR medians). If the sign accuracy is below 0.85 or the
    within-microphone r below 0.6, the thresholds of criterion 1 are not reachable: report the values and wait.
 3. D-film identity at step 0 (20 clips, max |difference| < 1e-5).
 4. σ_d and σ_c from 2000 twin clips of the training pairs, saved.
@@ -152,8 +152,9 @@ Definitions, on held-out S3 + S7, measured, A0/A1, using every microphone positi
 microphone) where both S3 and S7 have a prediction:
 - **d** = median predicted angle of S7 − median predicted angle of S3 at that position. The true d is positive
   everywhere (+20.5° on A0, +25.7° on A1). d ≤ 0 counts as wrong.
-- **within-microphone r** = correlation between predicted and true angle after subtracting, at each position,
-  the mean predicted and the mean true angle of its RIRs.
+- **within-microphone r** = correlation, over RIRs, between the **per-RIR median** predicted angle and the true
+  angle, after subtracting at each position the mean of its RIRs' median predictions and the mean of their true
+  angles. (Clip-level version reported too, not a gate.)
 
 Criteria (on all 220 measured RIRs unless stated):
 1. **sign of d correct at ≥ 75 % of microphone positions, and within-microphone r ≥ 0.5.**

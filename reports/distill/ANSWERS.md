@@ -59,3 +59,13 @@ D on GPU 0 and L on GPU 1 in parallel, then D-film; the free GPU then goes to th
 Agreed. Compare the locked model on `rir_target` with the locked model on the original `exact` twin **for the
 same 191 pairs** (the 20.4° figure is for all 220 RIRs, so it is not the right comparison). They must agree
 within 1° raw; otherwise report and wait.
+
+## 9. Pre-flight check 2b (answer to PREFLIGHT.md, 2026-12-08): option (a)
+
+Define the **within-microphone r on per-RIR medians**, like r(angle) and the edge fraction. The ambiguity was
+in the plan, not in your implementation; per-RIR medians are what was meant, because d is also built from
+medians and clip-to-clip scatter is not something the student can or should remove. With this definition the
+teacher reaches 0.676 ≥ 0.6, so pre-flight check 2 passes. Criterion 1 stays as written (sign accuracy ≥ 75 %,
+within-microphone r ≥ 0.5). Report the clip-level within-microphone r as well, labelled "not a gate".
+
+**Launch D and L now** with `scripts/distill/run_arms.sh`, then D-film, as in the plan.
