@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-08T22:48Z Distill D step 2500: held-out S3+S7 measured raw 24.6 deg, edge 0.00, sign acc 0.87, within-mic r +0.56, raw with arrays swapped 49.3; synthetic guard 20.15 deg (locked 19.26).
 - 2026-12-08T20:52Z Distill step 0 = locked model (all arms): held-out S3+S7 measured raw 68.1 deg, edge 0.60, sign acc 0.33, within-mic r -0.19, raw with arrays swapped 79.2; synthetic guard 19.26 deg (locked 19.26). Full synthetic test (n=5000): 19.56 deg.
 - 2026-12-08T20:14Z Distill: launched D (GPU 0, then D-film) and L (GPU 1) with scripts/distill/run_arms.sh at commit d7228f6 (within-mic r on per-RIR medians, ANSWERS.md 9); one evaluation watcher per arm; outputs /storage/reie/experiments/distill/{D,L,Dfilm}. Step-0 (locked) evaluation running on GPU 1.
 - 2026-12-08T20:15Z Planner: pre-flight check 2b resolved with option (a), within-microphone r on per-RIR medians (teacher 0.676, passes); launch D and L. reports/distill/ANSWERS.md section 9.
