@@ -487,9 +487,22 @@ class BiSpatialNet(nn.Module):
         # forward. Does not apply to already-trained FiLM that is loaded
         # from the checkpoint after __init__.
         film_identity_init: bool = False,
+        # Distillation pilot (D-film arm): extra FiLM sites in the early backbone, channel-wise on H, after the
+        # encoder and after every noise-branch and speech-branch layer. Always identity-initialised (gamma=1,
+        # beta=0), so a model loaded from a checkpoint without them gives exactly that checkpoint's outputs.
+        # Applied only when room_params is given (room_params=None keeps the bypass). Default off: existing
+        # configs build the same model as before.
+        film_early_sites: bool = False,
     ):
         super().__init__()
         self.embedding_type = embedding_type
+        self.film_early_sites = bool(film_early_sites)
+        if self.film_early_sites:
+            self.film_early_enc = FiLMConditioner(num_room_params, dim_hidden, identity_init=True)
+            self.film_early_noise = nn.ModuleList(
+                [FiLMConditioner(num_room_params, dim_hidden, identity_init=True) for _ in range(num_layers_noise)])
+            self.film_early_spch = nn.ModuleList(
+                [FiLMConditioner(num_room_params, dim_hidden, identity_init=True) for _ in range(num_layers_spch)])
 
         self.padding_size = (0, (encoder_kernel_size - 1) // 2)
         self.encoder = nn.Sequential(
@@ -672,6 +685,12 @@ class BiSpatialNet(nn.Module):
             self.film_angle_2 = None
             self.film_radius = None
 
+    @staticmethod
+    def _film_bfth(film: "FiLMConditioner", x: Tensor, room_params: Tensor) -> Tensor:
+        """FiLM on x [B, F, T, H], channel-wise on H (as the CTF-layer FiLM)."""
+        gamma, beta = film(room_params)
+        return gamma[:, None, None, :] * x + beta[:, None, None, :]
+
     def forward(
         self, input: Tensor, return_embedding: bool = False, room_params: Optional[Tensor] = None
     ) -> Tensor:
@@ -692,14 +711,21 @@ class BiSpatialNet(nn.Module):
         x = x.permute(0, 2, 3, 1)
 
         B, F, T, H = x.shape
+        early = self.film_early_sites and room_params is not None
+        if early:
+            x = self._film_bfth(self.film_early_enc, x, room_params)
         x_noisy=x
         for i, m in enumerate(self.noise_layers):
             x = m(x)
+            if early:
+                x = self._film_bfth(self.film_early_noise[i], x, room_params)
         x_rev = x
         y_rev = self.decoder_rev(x).permute(0, 3, 1, 2)
             
         for i, m in enumerate(self.spch_layers):
             x = m(x)
+            if early:
+                x = self._film_bfth(self.film_early_spch[i], x, room_params)
 
         y_spch = self.decoder_spch(x).permute(0, 3, 1, 2)
         

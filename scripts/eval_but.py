@@ -59,7 +59,7 @@ _LOG_VOL_MAX:  float = math.log(1000.0)
 _EPS:          float = 1e-8
 _NUM_ROOM_PARAMS: int = 8
 
-FILM_MODES = ("normal", "off", "zero", "shuffle")
+FILM_MODES = ("normal", "off", "zero", "shuffle", "arrayswap")
 # Volume-channel-only policy (index 7). Independent of film_mode whole-vector ablations.
 # "true" keeps log-volume; others match dataloader volume_mode for train/eval parity.
 VOLUME_MODES = ("true", "drop", "constant", "shuffle", "random", "zero")
@@ -618,6 +618,9 @@ class ButRirDataset(Dataset):
         zero     an all-zero vector
         shuffle  the vector of a different microphone position (set up by the
                  caller through the private "_film_row" key)
+        arrayswap  dEchorate A0/A1 only: the vector of the matching microphone of
+                 the other array in the same room configuration (A0_Mk <-> A1_M(k+5));
+                 also set up through "_film_row"
     'off' is not a dataset mode: the caller passes room_params=None instead.
     """
 
@@ -1159,6 +1162,27 @@ def run(
         print("FiLM shuffle (audio group -> conditioning group):")
         for g in groups:
             print(f"  {g}  ->  {donor_of[g]}")
+    # "arrayswap" (distillation pilot, criterion 3): within the same room configuration, A0_Mk takes the room
+    # vector of A1_M(k+5) and vice versa (dEchorate A0 = M00-M04, A1 = M05-M09; the arrays are ~1.8 m apart).
+    if film_mode == "arrayswap":
+        import re as _re
+        first_row_of = {}
+        for row in entries:
+            first_row_of.setdefault(row["group_key"], row)
+        def _swap(g):
+            room, mic = g.rsplit("/", 1)
+            m = _re.fullmatch(r"A([01])_M(\d+)", mic)
+            if m is None:
+                raise ValueError(f"film_mode='arrayswap' needs dEchorate A0/A1 microphones, got {mic!r}")
+            k = int(m.group(2))
+            other = f"A1_M{k + 5:02d}" if m.group(1) == "0" else f"A0_M{k - 5:02d}"
+            return f"{room}/{other}"
+        for row in entries:
+            donor = _swap(row["group_key"])
+            if donor not in first_row_of:
+                raise ValueError(f"film_mode='arrayswap': no entry for donor microphone {donor}")
+            row["_film_row"] = first_row_of[donor]
+        print("FiLM arrayswap: each microphone takes the room vector of the other array's matching microphone")
 
     print(
         f"BUT data: {data_src}  "
@@ -1316,7 +1340,7 @@ def run(
         grouped_lines += format_grouped_metrics(m, head, unit) + [""]
 
     # With shuffled conditioning, does the answer follow the donor geometry?
-    if film_mode == "shuffle":
+    if film_mode in ("shuffle", "arrayswap"):
         donor_of = {r["group_key"]: r["film_group"] for r in per_entry_rows}
         m = angle_grouped
         gt_of_group = {
