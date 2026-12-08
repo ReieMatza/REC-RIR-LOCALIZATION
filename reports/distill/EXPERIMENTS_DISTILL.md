@@ -18,7 +18,7 @@ whether the cleaning generalizes to **new source positions** in rooms the studen
 rooms come later, only if this works.
 
 **Amended 2026-12-08 after the worker's pre-launch questions (`reports/distill/ANSWERS.md` on branch
-`twin-adapt`; that file wins where it differs):** criterion 1 is now the within-microphone test (sign of
+`twin-adapt`). The body below is updated throughout; this note is a summary:** criterion 1 is now the within-microphone test (sign of
 S7 − S3 correct at ≥ 75 % of microphone positions and within-microphone r ≥ 0.5; plain r(angle) is reported
 but is not a gate, because the training-source constant already reaches 0.771); criterion 3 swaps metadata
 between arrays within the same room configuration; reference 45.77° on all 220 RIRs; FiLM generators have 14
@@ -97,7 +97,8 @@ input.
 AdamW, lr 1e-4 with cosine decay to 1e-6, **20 000 optimizer steps**, effective batch 4 (per-GPU 2 with
 2-step accumulation, as in the twin-adapt pilot), 50 % synthetic / 50 % real pairs, seed 2024, gradient
 clipping as in the locked config. Checkpoint every 2 500 steps (8 checkpoints plus step 0).
-**Order:** D, then L, then D-film, one after the other on the A6000.
+**Order:** D on GPU 0 and L on GPU 1 in parallel, then D-film; the free GPU then goes to the queue (task 3,
+then task 4). The arms are independent and seeded.
 
 Stop an arm early only if the loss becomes NaN, or the synthetic guard (below) is more than 5° worse than the
 locked model at two consecutive checkpoints; report it as failed.
@@ -109,11 +110,18 @@ noise `config/reie_train_noise.txt`), no fine-tuning beyond the arm itself.
 
 1. **Held-out sources S3 + S7, measured, A0/A1** (the decisive test): raw angle MAE (clip-level and per-RIR
    median), folded angle MAE, distance MAE, edge fraction, correlation of predicted with true angle and with
-   true distance; also with the **metadata permuted** between microphones; per source; per array.
+   true distance; per source; per array. Also:
+   - the **within-microphone statistics** of criterion 1 (sign of d, within-microphone r; definitions in the
+     verdict section);
+   - **metadata swapped between arrays** within the same room configuration (A0_Mk ↔ A1_M(k+5)), the
+     permutation of criterion 3;
+   - the old next-`group_key` permutation (`eval_but.py --film_mode shuffle`), labelled "continuity with the
+     pilot, not a gate".
+   Evaluate on all 220 measured RIRs of S3 + S7 and also on the 191 aligned pairs.
 2. **References on the same RIRs:**
    - **training-source constant:** per room configuration and microphone, the median of the true angles (and
-     distances) of the training sources **S0, S1, S2, S6**, applied to S3 and S7. (The earlier 43.16° also
-     included S8; recompute without it and give both.)
+     distances) of the training sources **S0, S1, S2, S6**, applied to S3 and S7: **45.77° / 0.812 m** on all
+     220 RIRs, 45.46° / 0.782 m on the 191 aligned pairs (the earlier 43.16° included S8; report it too);
    - oracle constant (median of the held-out labels themselves), labelled "oracle, not a gate";
    - locked model (step 0); the twin-adapt pilot (P-twin 56.1°, P-meas 44.6°); the twin ceiling (locked model
      on the twin of S3 + S7: 20.4°).
@@ -125,15 +133,34 @@ noise `config/reie_train_noise.txt`), no fine-tuning beyond the arm itself.
    held-out C2 speech and noise lists); locked model on the same subset next to it. For the last checkpoint of
    each arm also the full test set (n = 5000).
 
-After each checkpoint evaluation: one line in `STATUS.md` (arm, step, held-out raw / edge / r(angle) /
-permuted, synthetic guard) and push.
+After each checkpoint evaluation: one line in `STATUS.md` (arm, step; held-out raw, edge fraction, sign
+accuracy of d, within-microphone r, raw with metadata swapped between arrays; synthetic guard) and push.
+
+## Pre-flight checks (before launching any arm)
+
+1. **Polarity / teacher on the stored twin.** The locked model on `rir_target` and on the original `exact` twin,
+   for the same 191 S3 + S7 pairs: raw angle MAE must agree within 1°. Otherwise report and wait.
+2. **Teacher ceiling for criterion 1.** For the locked model on `rir_target` (191 pairs), compute the sign
+   accuracy of d and the within-microphone r (definitions below). If the sign accuracy is below 0.85 or the
+   within-microphone r below 0.6, the thresholds of criterion 1 are not reachable: report the values and wait.
+3. D-film identity at step 0 (20 clips, max |difference| < 1e-5).
+4. σ_d and σ_c from 2000 twin clips of the training pairs, saved.
 
 ## Verdict per arm (last checkpoint, fixed in advance)
 
-On held-out S3 + S7, measured, A0/A1:
-1. correlation between predicted and true angle ≥ 0.5;
-2. raw angle MAE below the training-source constant (without S8), and edge fraction ≤ 0.25;
-3. metadata permuted at least 10° worse (raw) than correct metadata;
+Definitions, on held-out S3 + S7, measured, A0/A1, using every microphone position (room configuration ×
+microphone) where both S3 and S7 have a prediction:
+- **d** = median predicted angle of S7 − median predicted angle of S3 at that position. The true d is positive
+  everywhere (+20.5° on A0, +25.7° on A1). d ≤ 0 counts as wrong.
+- **within-microphone r** = correlation between predicted and true angle after subtracting, at each position,
+  the mean predicted and the mean true angle of its RIRs.
+
+Criteria (on all 220 measured RIRs unless stated):
+1. **sign of d correct at ≥ 75 % of microphone positions, and within-microphone r ≥ 0.5.**
+   (Plain r(angle) is reported but is not a gate: the training-source constant already reaches 0.771.)
+2. raw angle MAE below the training-source constant (**45.77°**), and edge fraction ≤ 0.25;
+3. **metadata swapped between arrays** within the same room configuration at least 10° worse (raw) than correct
+   metadata;
 4. synthetic guard at most 2° above the locked model on the same subset;
 5. for D and D-film only: raw angle MAE at least 5° lower than arm L.
 
