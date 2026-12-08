@@ -169,7 +169,7 @@ def summary(res) -> dict:
         "heldout_raw": n["raw_mae_deg"], "heldout_raw_rir_median": n["raw_mae_deg_rir_median"],
         "heldout_fold": n["fold_mae_deg"], "heldout_dist": n["dist_mae_m"], "heldout_edge": n["edge_fraction"],
         "heldout_r_angle": n["corr_angle"], "heldout_r_dist": n["corr_dist"], "sign_acc": n["sign_acc"],
-        "within_mic_r": n["within_mic_r"], "mean_d_A0": n["mean_d_A0"], "mean_d_A1": n["mean_d_A1"],
+        "within_mic_r": n["within_mic_r"], "within_mic_r_clip": n["within_mic_r_clip"], "mean_d_A0": n["mean_d_A0"], "mean_d_A1": n["mean_d_A1"],
         "arrayswap_raw": sw["raw_mae_deg"], "shuffle_raw": sh["raw_mae_deg"],
         "trainsrc_const_raw": n["trainsrc_const_raw_mae_deg"],
         "aligned_raw": na["raw_mae_deg"], "aligned_edge": na["edge_fraction"], "aligned_sign_acc": na["sign_acc"],

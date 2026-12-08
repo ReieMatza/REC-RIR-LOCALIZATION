@@ -6,8 +6,9 @@ correlations from per-RIR medians; oracle per-microphone constant) and adds:
 - the within-microphone statistics of criterion 1 (reports/distill/EXPERIMENTS_DISTILL.md, verdict section):
     d = median predicted angle of S7 - median predicted angle of S3 at a microphone position (room configuration
         x microphone); sign accuracy = share of positions with d > 0 (true d > 0 everywhere; d <= 0 is wrong);
-    within-microphone r = correlation of predicted with true angle, clip level, after subtracting at each position
-        the mean predicted and the mean true angle of its clips.
+    within-microphone r = correlation over RIRs of the per-RIR median prediction with the true angle, after
+        subtracting at each position the mean of its RIRs' medians and of their true angles (ANSWERS.md 9);
+        the clip-level version is reported as within_mic_r_clip (not a gate).
 """
 from __future__ import annotations
 
@@ -26,21 +27,31 @@ from scripts.twin_adapt.eval_ckpt import block, load_preds, trainsrc_constant  #
 
 
 def within_mic(df: pd.DataFrame) -> dict:
-    df = df[df.source.isin(HELDOUT)]
-    pos = df.room + "/" + df.mic
-    med = df.groupby([pos, df.source]).pred_angle_deg.median().unstack()
-    tru = df.groupby([pos, df.source]).gt_angle_deg.first().unstack()
+    """Criterion 1 statistics (ANSWERS.md 1 and 9). Positions = room configuration x microphone with both S3 and
+    S7. d = median prediction(S7) - median prediction(S3). within_mic_r (gate) = correlation over RIRs between the
+    per-RIR median prediction and the true angle, after subtracting at each position the mean of its RIRs' medians
+    and of their true angles. within_mic_r_clip = the same over clips (not a gate)."""
+    df = df[df.source.isin(HELDOUT)].assign(_pos=lambda x: x.room + "/" + x.mic)
+    g = df.groupby("rir_path").agg(p=("pred_angle_deg", "median"), t=("gt_angle_deg", "first"),
+                                   pos=("_pos", "first"), src=("source", "first"))
+    med = g.pivot_table(index="pos", columns="src", values="p")
+    tru = g.pivot_table(index="pos", columns="src", values="t")
     both = med.dropna(subset=list(HELDOUT)).index
-    d = (med.loc[both, "S7"] - med.loc[both, "S3"])
-    dt = (tru.loc[both, "S7"] - tru.loc[both, "S3"])
+    d = med.loc[both, "S7"] - med.loc[both, "S3"]
+    dt = tru.loc[both, "S7"] - tru.loc[both, "S3"]
     assert (dt > 0).all(), "true d is not positive everywhere"
-    sub = df[pos.isin(both)]
-    sub = sub.assign(_pos=pos[pos.isin(both)])
-    pc = sub.pred_angle_deg - sub.groupby("_pos").pred_angle_deg.transform("mean")
-    tc = sub.gt_angle_deg - sub.groupby("_pos").gt_angle_deg.transform("mean")
-    r = float(np.corrcoef(pc, tc)[0, 1]) if pc.std() > 1e-12 else float("nan")
+
+    def r_centered(p, t, pos):
+        pc = p - p.groupby(pos).transform("mean")
+        tc = t - t.groupby(pos).transform("mean")
+        return float(np.corrcoef(pc, tc)[0, 1]) if pc.std() > 1e-12 else float("nan")
+
+    gb = g[g.pos.isin(both)]
+    cb = df[df._pos.isin(both)]
     arr = pd.Series([b.split("/")[1][:2] for b in both], index=both)
-    return {"n_positions": int(len(both)), "sign_acc": float((d > 0).mean()), "within_mic_r": r,
+    return {"n_positions": int(len(both)), "sign_acc": float((d > 0).mean()),
+            "within_mic_r": r_centered(gb.p, gb.t, gb.pos),
+            "within_mic_r_clip": r_centered(cb.pred_angle_deg, cb.gt_angle_deg, cb._pos),
             "mean_d_A0": float(d[arr == "A0"].mean()), "mean_d_A1": float(d[arr == "A1"].mean()),
             "true_d_A0": float(dt[arr == "A0"].mean()), "true_d_A1": float(dt[arr == "A1"].mean())}
 
