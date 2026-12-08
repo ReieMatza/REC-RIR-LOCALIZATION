@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-08T20:52Z Distill step 0 = locked model (all arms): held-out S3+S7 measured raw 68.1 deg, edge 0.60, sign acc 0.33, within-mic r -0.19, raw with arrays swapped 79.2; synthetic guard 19.26 deg (locked 19.26). Full synthetic test (n=5000): 19.56 deg.
 - 2026-12-08T20:14Z Distill: launched D (GPU 0, then D-film) and L (GPU 1) with scripts/distill/run_arms.sh at commit d7228f6 (within-mic r on per-RIR medians, ANSWERS.md 9); one evaluation watcher per arm; outputs /storage/reie/experiments/distill/{D,L,Dfilm}. Step-0 (locked) evaluation running on GPU 1.
 - 2026-12-08T20:15Z Planner: pre-flight check 2b resolved with option (a), within-microphone r on per-RIR medians (teacher 0.676, passes); launch D and L. reports/distill/ANSWERS.md section 9.
 - 2026-12-08T19:35Z Distill pre-flight: polarity check passes (rir_target 21.12 vs exact 21.01 deg raw, same 191 RIRs); D-film identity passes (max diff 0.0); sigma saved; teacher ceiling FAILS on within-mic r (clip level 0.538 < 0.6; sign acc 0.951 passes; per-RIR-median r would be 0.676). Per ANSWERS.md: no arm launched, waiting for a decision. reports/distill/PREFLIGHT.md. Code e01d892. Also reports/handoff-stock.md.
