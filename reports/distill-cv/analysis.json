@@ -1,0 +1,41 @@
+{
+ "judged_step": 5000,
+ "all": {
+  "subset": "all units",
+  "n_units": 12,
+  "arms": {
+   "D": {
+    "complete": false,
+    "n_units_done": 0
+   },
+   "L": {
+    "complete": false,
+    "n_units_done": 0
+   },
+   "DL": {
+    "complete": false,
+    "n_units_done": 0
+   }
+  },
+  "comparisons": {}
+ },
+ "teacher_reliable": {
+  "subset": "teacher-reliable units (secondary)",
+  "n_units": 11,
+  "arms": {
+   "D": {
+    "complete": false,
+    "n_units_done": 0
+   },
+   "L": {
+    "complete": false,
+    "n_units_done": 0
+   },
+   "DL": {
+    "complete": false,
+    "n_units_done": 0
+   }
+  },
+  "comparisons": {}
+ }
+}

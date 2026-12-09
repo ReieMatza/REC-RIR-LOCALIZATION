@@ -21,6 +21,10 @@ guard rule fires).
 D-big / L-big (reports/distill-big/EXPERIMENTS_DISTILL_BIG.md): --pairs <pairs_train.csv> --balance group
 --kl-groups G1 --sigma <file> --steps 7500. The real clip is drawn one third from each group; D-big uses
 L_KL + L_emb + L_trunk on G1 clips and L_emb + L_trunk on the other groups; L-big the true labels on all.
+
+Distill-CV (reports/distill-cv/EXPERIMENTS_DISTILL_CV.md): --pairs <fold pairs_train.csv> --heldout Sa Sb
+--steps 5000 --extra-info <fold json>. Arms D and L as in the pilot; DL = D's three terms plus L's angle and distance
+losses with the true labels (all weights 1). The fold's held-out sources and S8 must not occur in the pairs.
 """
 from __future__ import annotations
 
@@ -107,7 +111,7 @@ def kl_term(lt, ls):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm"])
+    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm", "DL"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--steps", type=int, default=20000)
@@ -121,6 +125,8 @@ def main():
     ap.add_argument("--balance", default=None, help="column to balance the real draws over (D-big: group)")
     ap.add_argument("--kl-groups", nargs="*", default=None, help="groups with L_KL (D-big: G1); default: all")
     ap.add_argument("--sigma", default=str(EXP / "sigma.pt"))
+    ap.add_argument("--heldout", nargs="*", default=None, help="distill-cv: held-out sources of the fold (asserted absent)")
+    ap.add_argument("--extra-info", default=None, help="JSON file merged into run_info.json (distill-cv fold description)")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -156,7 +162,7 @@ def main():
         ["embedding_1dconv.bn1"], "unexpected BatchNorm layers"
     s_taps = Taps(student)
     teacher = t_taps = sig_d = sig_c = None
-    if a.arm in ("D", "Dfilm"):
+    if a.arm in ("D", "Dfilm", "DL"):
         teacher = build_model(False)
         load_state(teacher, LOCKED)
         teacher = teacher.to(dev).eval()
@@ -181,7 +187,15 @@ def main():
             "train_pairs": None, "clip_grad_norm_value": clip, "loss_weights_synthetic": w, "tau": TAU,
             "cmd": " ".join(sys.argv)}
 
-    if a.pairs:
+    if a.pairs and a.heldout is not None:  # distill-cv fold
+        import pandas as pd
+        pairs = pd.read_csv(a.pairs)
+        assert not pairs.source.isin(list(a.heldout) + ["S8"]).any(), "held-out source or S8 in the training pairs"
+        info["train_pairs"] = {"n": int(len(pairs)), "file": a.pairs, "heldout": a.heldout,
+                               "by_source": pairs.source.value_counts().sort_index().to_dict(),
+                               "by_source_array": {f"{s_}_{r_}": int(n_) for (s_, r_), n_ in
+                                                   pairs.groupby(["source", pairs.mic.str[:2]]).size().items()}}
+    elif a.pairs:
         import pandas as pd
         pairs = pd.read_csv(a.pairs)
         assert not pairs.source.isin(["S3", "S7", "S8"]).any() or (pairs[pairs.source.isin(["S3", "S7", "S8"])].tree == "but-all").all()
@@ -192,6 +206,8 @@ def main():
         pairs = pair_table(TRAIN_SOURCES)
         info["train_pairs"] = {"n": int(len(pairs)), "by_source": pairs.source.value_counts().sort_index().to_dict()}
     info.update(balance=a.balance, kl_groups=a.kl_groups, sigma=a.sigma if teacher is not None else None)
+    if a.extra_info:
+        info.update(json.loads(Path(a.extra_info).read_text()))
     print(json.dumps({k: v for k, v in info.items() if k != "frozen_names"}, indent=1), flush=True)
     step = 0
     if a.resume and (out / "ckpt/latest.tar").exists():
@@ -271,7 +287,11 @@ def main():
                     terms["real_kl_radius"] = kl_term(ltr_t, lr_[1:])
                     terms["real_kl"] = terms["real_kl_angle"] + terms["real_kl_radius"]
                     real = real + terms["real_kl"]
-            else:
+            if a.arm == "DL":  # plus the localization losses with the true labels (weights 1)
+                terms["real_angle"] = ang_loss(la[1:], a_real.to(dev))
+                terms["real_radius"] = rad_loss(lr_[1:], r_real.to(dev))
+                real = real + terms["real_angle"] + terms["real_radius"]
+            if teacher is None:
                 terms["real_angle"] = ang_loss(la[1:], a_real.to(dev))
                 terms["real_radius"] = rad_loss(lr_[1:], r_real.to(dev))
                 real = w["angle"] * terms["real_angle"] + w["radius"] * terms["real_radius"]
