@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T10:54Z Distill D step 20000: held-out S3+S7 measured raw 26.9 deg, edge 0.00, sign acc 0.71, within-mic r +0.36, raw with arrays swapped 51.0; synthetic guard 18.33 deg (locked 19.26).
 - 2026-12-09T10:46Z Distill L: all checkpoints evaluated (last step 20000).
 - 2026-12-09T10:45Z Distill L step 20000: held-out S3+S7 measured raw 27.4 deg, edge 0.00, sign acc 0.58, within-mic r -0.01, raw with arrays swapped 47.4; synthetic guard 17.91 deg (locked 19.26).
 - 2026-12-09T09:10Z Distill D step 15000: held-out S3+S7 measured raw 26.5 deg, edge 0.00, sign acc 0.72, within-mic r +0.41, raw with arrays swapped 50.6; synthetic guard 18.53 deg (locked 19.26).
