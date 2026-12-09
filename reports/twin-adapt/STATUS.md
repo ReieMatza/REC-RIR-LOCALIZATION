@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T16:34Z Distill-big L step 5000: T3 raw 22.7, edge 0.02, order 0.98, within-mic r +0.71, arrays swapped 36.4; T1 raw 49.5, edge 0.00, order 0.00, within-mic r -0.86, arrays swapped 33.0; synthetic guard 18.28 deg (locked 19.26).
 - 2026-12-09T15:27Z Distill-big D step 2500: T3 raw 41.9, edge 0.01, order 0.62, within-mic r +0.38, arrays swapped 55.7; T1 raw 35.9, edge 0.00, order 0.55, within-mic r +0.42, arrays swapped 61.0; synthetic guard 19.35 deg (locked 19.26).
 - 2026-12-09T15:06Z Distill-big L step 2500: T3 raw 25.4, edge 0.01, order 0.95, within-mic r +0.63, arrays swapped 38.9; T1 raw 45.2, edge 0.00, order 0.02, within-mic r -0.85, arrays swapped 38.0; synthetic guard 19.09 deg (locked 19.26).
 - 2026-12-09T12:55Z W&B logging for the distillation runs (project rec-rir-localization, groups distill-pilot and distill-big): scripts/distill/wandb_sync.py mirrors run_info (config), metrics.jsonl (train/*, every loss term per group) and every checkpoint's results.json (eval/*, x-axis eval/step, step 0 = locked model) without touching training. Pilot D, L, D-film back-filled; D-big and L-big followed live (scripts/distill/wandb_sync_all.sh). Restartable: state per run in wandb_sync_state.json.
