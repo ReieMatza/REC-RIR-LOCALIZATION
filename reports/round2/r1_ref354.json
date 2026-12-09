@@ -1,0 +1,12 @@
+{
+ "n_clip_rows": 5280,
+ "n_unique_rirs": 220,
+ "n_groups": 44,
+ "pooled_clip_oracle_group": 35.43298333333335,
+ "per_fold_oracle_group": [
+  39.70419999999999,
+  42.5279125,
+  23.988362500000004
+ ],
+ "per_fold_mean": 35.406825000000005
+}
