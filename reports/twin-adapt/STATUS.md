@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T23:18Z Distill-CV f2 L (held out S0+S2) step 5000: A0 order 1.00 r +0.97 raw 18.5; A1 order 0.55 r -0.36 raw 43.6; pooled order 0.77 r +0.47 raw 31.0; memo raw 12.4; synthetic guard 18.58 deg.
 - 2026-12-09T21:28Z Distill-CV f1 D (held out S0+S1) step 5000: A0 order 1.00 r +0.88 raw 33.6; A1 order 1.00 r +0.95 raw 28.2; pooled order 1.00 r +0.92 raw 30.9; memo raw 21.0; synthetic guard 18.61 deg.
 - 2026-12-09T21:25Z Distill-CV f1 L (held out S0+S1) step 5000: A0 order 1.00 r +0.86 raw 42.0; A1 order 0.96 r +0.87 raw 43.4; pooled order 0.98 r +0.86 raw 42.7; memo raw 5.2; synthetic guard 18.32 deg.
 - 2026-12-09T18:44Z Distill-CV folds (reports/distill-cv/folds.json; all 15 pairs differ >= 10 deg on both arrays, every source held out twice): f1 S0+S1, f2 S0+S2, f3 S1+S2, f4 S3+S6, f5 S3+S7, f6 S6+S7. Teacher-filtered training pairs (A0+A1, other four sources) kept/candidates: 246/392, 262/395, 294/400, 240/409, 258/416, 244/416 (counts.json). Teacher on twin unit-correct in 11 of 12 units (not f3-A0: S1 mirrored on A0). Launching: D and L folds 1-6 on both GPUs, then DL; 5000 steps; W&B group distill-cv.
