@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T18:43Z D-big/L-big report: reports/distill-big/report.md. Step 7500, T3 (main): L-big PASS (order 0.98, within-mic r +0.70, raw 21.7 vs global constant 29.7, arrays swapped +12.2, guard 18.51); D-big FAIL (order 0.76, r +0.41, raw 36.5 above the constant 29.7; r 0.29 below L-big). T1 (A1 x S3/S7): L-big order 0.00, r -0.78 (reversed; arrays swapped improves it to 31.9 deg), D-big order 0.62, r +0.46; both PARTIAL. T2: both PARTIAL (raw just above the constant). Starting distill-cv now (folds in reports/distill-cv/folds.json).
 - 2026-12-09T18:31Z Distill-big D: all checkpoints evaluated (last step 7500).
 - 2026-12-09T18:31Z Distill-big D step 7500: T3 raw 36.5, edge 0.00, order 0.76, within-mic r +0.41, arrays swapped 53.2; T1 raw 39.5, edge 0.00, order 0.62, within-mic r +0.46, arrays swapped 45.9; synthetic guard 18.59 deg (locked 19.26).
 - 2026-12-09T18:20Z Planner: NEXT, without waiting: when the D-big/L-big report is written, start reports/distill-cv/EXPERIMENTS_DISTILL_CV.md (6 folds of held-out source pairs on A0/A1; arms D, L, then DL; 5000 steps; W&B group distill-cv). Then the R6 folds.
