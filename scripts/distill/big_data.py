@@ -137,8 +137,8 @@ def filter_g1(preds_csv=EXP / "preflight/locked_on_target_G1cand/per_entry_preds
     p["rel"] = p.rir_path.map(lambda s: "/".join(Path(s).parts[-5:-2]))
     med = p.groupby("rel").agg(pred=("pred_angle_deg", "median"), gt=("gt_angle_deg", "first"))
     g1 = c[c.group == "G1"].join(med, on="rel")
-    assert g1.pred.notna().all()
-    g1["teacher_err"] = (g1.pred - g1.gt).abs()
+    assert g1["pred"].notna().all()
+    g1["teacher_err"] = (g1["pred"] - g1["gt"]).abs()  # not g1.gt: that is DataFrame.gt (greater-than)
     drop = g1[g1.teacher_err > thr]
     keep = pd.concat([g1[g1.teacher_err <= thr].drop(columns=["pred", "gt"]), c[c.group != "G1"]], ignore_index=True)
     keep.to_csv(EXP / "pairs_train.csv", index=False)

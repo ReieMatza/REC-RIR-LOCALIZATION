@@ -1,0 +1,77 @@
+{
+ "before_behind_filter": {
+  "G1": 213,
+  "G2": 841,
+  "G3": 530
+ },
+ "behind_dropped": {
+  "G2": 319,
+  "G3": 157
+ },
+ "after_behind_filter": {
+  "G1": 213,
+  "G2": 522,
+  "G3": 373
+ },
+ "test_aligned_pairs": {
+  "T1": 94,
+  "T2": 203,
+  "T3": 97
+ },
+ "teacher_filter_G1": {
+  "threshold_deg": 20.0,
+  "dropped_total": 61,
+  "dropped_by_source": {
+   "S0": 4,
+   "S1": 1,
+   "S2": 50,
+   "S6": 6
+  },
+  "candidates_by_source": {
+   "S0": 55,
+   "S1": 55,
+   "S2": 53,
+   "S6": 50
+  },
+  "median_teacher_err_by_source": {
+   "S0": 6.42,
+   "S1": 2.91,
+   "S2": 36.41,
+   "S6": 7.97
+  }
+ },
+ "final_train_pairs": {
+  "G1": 152,
+  "G2": 522,
+  "G3": 373
+ },
+ "final_train_pairs_by_group_source": {
+  "G1": {
+   "S0": 51,
+   "S1": 54,
+   "S2": 3,
+   "S6": 44
+  },
+  "G2": {
+   "S0": 110,
+   "S1": 151,
+   "S2": 165,
+   "S6": 96
+  },
+  "G3": {
+   "S1-1": 22,
+   "S1-1-T": 42,
+   "S10-1": 13,
+   "S2-1": 35,
+   "S2-1-T": 43,
+   "S3-1": 39,
+   "S4-1": 31,
+   "S5-1": 62,
+   "S6-1": 34,
+   "S6-1-T": 1,
+   "S7-1": 23,
+   "S8-1": 22,
+   "S9-1": 6
+  }
+ }
+}
