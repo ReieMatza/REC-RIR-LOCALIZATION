@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T09:10Z Distill D step 15000: held-out S3+S7 measured raw 26.5 deg, edge 0.00, sign acc 0.72, within-mic r +0.41, raw with arrays swapped 50.6; synthetic guard 18.53 deg (locked 19.26).
 - 2026-12-09T08:39Z Distill D step 17500: held-out S3+S7 measured raw 26.6 deg, edge 0.00, sign acc 0.74, within-mic r +0.37, raw with arrays swapped 51.0; synthetic guard 18.35 deg (locked 19.26).
 - 2026-12-09T08:27Z Distill L step 17500: held-out S3+S7 measured raw 27.8 deg, edge 0.00, sign acc 0.56, within-mic r -0.04, raw with arrays swapped 47.8; synthetic guard 18.17 deg (locked 19.26).
 - 2026-12-09T07:59Z Round 2: R8 report in reports/round2/R8.md. Same 5000 clips: locked 19.56 deg raw / 10.40 folded / 0.258 m; audio-only 55.04/21.28/0.435; A8 32.34/18.04/0.668; best Neri (meta, 30k) 54.42/25.55/1.091. 100k retrain: distance -0.08/-0.06/-0.25 m (above the 0.05 m stop threshold), dist_angle raw angle +5.2 deg; meta 100k 46.41/25.42/0.837 but INCOMPLETE (stopped after epoch 12 on 2026-11-23, best epoch 8, not early-stopped); not restarted, needs a GPU and go-ahead. R8.3: Neri meta gets exactly our FiLM normalisation (same dataset code and TOML), plain concat.
