@@ -83,7 +83,8 @@ class PairDataset(torch.utils.data.Dataset):
     """
 
     def __init__(self, pairs: pd.DataFrame, speech_txt: Path, noise_txt: Path, snr_range=(5.0, 20.0),
-                 seq_len: float = 4.0, seed: int = 2024, length: int = 10 ** 9, fixed_pair: bool = False):
+                 seq_len: float = 4.0, seed: int = 2024, length: int = 10 ** 9, fixed_pair: bool = False,
+                 balance_col: Optional[str] = None):
         from dataset.dataset_RecRIR import MyDataset
 
         cfg = locked_cfg()["dataloader"]["args"]
@@ -97,6 +98,12 @@ class PairDataset(torch.utils.data.Dataset):
         self.seed = seed
         self.length = length
         self.fixed_pair = fixed_pair  # item k uses pair k % n (evaluation-style sweeps)
+        # balance_col (D-big): item k first draws a group uniformly from the sorted values of this column, then a
+        # pair uniformly within the group (with replacement). group_of(k) gives the drawn group.
+        self.balance_col = balance_col
+        if balance_col is not None:
+            self.groups = sorted(self.pairs[balance_col].unique())
+            self.rows_of = {g: np.flatnonzero(self.pairs[balance_col].values == g) for g in self.groups}
         # helper instance for load_wav / cut_or_pad / room params / class mapping (its own lists are unused)
         h = MyDataset.__new__(MyDataset)
         h.sr = 16000
@@ -117,6 +124,11 @@ class PairDataset(torch.utils.data.Dataset):
     def __len__(self):
         return self.length
 
+    def group_of(self, k: int):
+        """The group item k draws (same first draw as __getitem__)."""
+        rng = np.random.default_rng([self.seed, int(k)])
+        return self.groups[int(rng.integers(len(self.groups)))]
+
     def room_params(self, npz_path: str) -> torch.Tensor:
         d = np.load(npz_path)
         rp = self.h._extract_room_params(d)
@@ -126,8 +138,13 @@ class PairDataset(torch.utils.data.Dataset):
     def __getitem__(self, k: int):
         h = self.h
         rng = np.random.default_rng([self.seed, int(k)])
-        prow = self.pairs.iloc[k % len(self.pairs)] if self.fixed_pair else \
-            self.pairs.iloc[int(rng.integers(len(self.pairs)))]
+        if self.balance_col is not None:
+            g = self.groups[int(rng.integers(len(self.groups)))]
+            prow = self.pairs.iloc[int(self.rows_of[g][int(rng.integers(len(self.rows_of[g])))])]
+        elif self.fixed_pair:
+            prow = self.pairs.iloc[k % len(self.pairs)]
+        else:
+            prow = self.pairs.iloc[int(rng.integers(len(self.pairs)))]
         sp = self.speech[int(rng.integers(len(self.speech)))]
         nz = self.noise[int(rng.integers(len(self.noise)))]
         snr = float(rng.uniform(*self.snr_range))

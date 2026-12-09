@@ -17,6 +17,10 @@ Checkpoint every 2 500 optimizer steps: <out>/ckpt/step{N}.tar (model only) + <o
 optimizer, scheduler, scaler and data position, for --resume). The arm stops early on a non-finite loss
 (100 consecutive micro-batches) or when <out>/STOP exists (written by the evaluation watcher when the synthetic
 guard rule fires).
+
+D-big / L-big (reports/distill-big/EXPERIMENTS_DISTILL_BIG.md): --pairs <pairs_train.csv> --balance group
+--kl-groups G1 --sigma <file> --steps 7500. The real clip is drawn one third from each group; D-big uses
+L_KL + L_emb + L_trunk on G1 clips and L_emb + L_trunk on the other groups; L-big the true labels on all.
 """
 from __future__ import annotations
 
@@ -113,6 +117,10 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--pairs", default=None, help="training pairs CSV (D-big); default: pilot pairs S0,S1,S2,S6 A0/A1")
+    ap.add_argument("--balance", default=None, help="column to balance the real draws over (D-big: group)")
+    ap.add_argument("--kl-groups", nargs="*", default=None, help="groups with L_KL (D-big: G1); default: all")
+    ap.add_argument("--sigma", default=str(EXP / "sigma.pt"))
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -155,7 +163,7 @@ def main():
         for p in teacher.parameters():
             p.requires_grad = False
         t_taps = Taps(teacher)
-        sg = torch.load(EXP / "sigma.pt")
+        sg = torch.load(a.sigma)
         sig_d = (sg["sigma_d"] + 1e-6).to(dev)
         sig_c = (sg["sigma_c"] + 1e-6).to(dev)
 
@@ -173,8 +181,17 @@ def main():
             "train_pairs": None, "clip_grad_norm_value": clip, "loss_weights_synthetic": w, "tau": TAU,
             "cmd": " ".join(sys.argv)}
 
-    pairs = pair_table(TRAIN_SOURCES)
-    info["train_pairs"] = {"n": int(len(pairs)), "by_source": pairs.source.value_counts().sort_index().to_dict()}
+    if a.pairs:
+        import pandas as pd
+        pairs = pd.read_csv(a.pairs)
+        assert not pairs.source.isin(["S3", "S7", "S8"]).any() or (pairs[pairs.source.isin(["S3", "S7", "S8"])].tree == "but-all").all()
+        assert not ((pairs.tree == "dechorate-arr01") & (pairs.array == "A0")).any()
+        info["train_pairs"] = {"n": int(len(pairs)), "file": a.pairs,
+                               "by_group": pairs.group.value_counts().sort_index().to_dict()}
+    else:
+        pairs = pair_table(TRAIN_SOURCES)
+        info["train_pairs"] = {"n": int(len(pairs)), "by_source": pairs.source.value_counts().sort_index().to_dict()}
+    info.update(balance=a.balance, kl_groups=a.kl_groups, sigma=a.sigma if teacher is not None else None)
     print(json.dumps({k: v for k, v in info.items() if k != "frozen_names"}, indent=1), flush=True)
     step = 0
     if a.resume and (out / "ckpt/latest.tar").exists():
@@ -190,7 +207,8 @@ def main():
 
     total_micro = a.steps * a.accum
     syn_it = loader(SynthItems(a.seed), step * a.accum, total_micro, a.workers, _one)
-    real_ds = PairDataset(pairs, TRAIN_SPEECH, TRAIN_NOISE, snr_range=(5.0, 20.0), seq_len=4.0, seed=a.seed)
+    real_ds = PairDataset(pairs, TRAIN_SPEECH, TRAIN_NOISE, snr_range=(5.0, 20.0), seq_len=4.0, seed=a.seed,
+                          balance_col=a.balance)
     real_it = loader(real_ds, step * a.accum, total_micro, a.workers, _batched)
 
     def train_mode():
@@ -208,7 +226,7 @@ def main():
 
     logf = open(out / "log/metrics.jsonl", "a", buffering=1)
     train_mode()
-    acc = {}
+    acc, cnt = {}, {}
     bad = 0
     t0 = time.time()
     micro = step * a.accum
@@ -218,7 +236,9 @@ def main():
             print(f"STOP file found at step {step}: {(out / 'STOP').read_text().strip()}", flush=True)
             break
         noisy, rev, dp, _, _, ac, rc, rp_syn = next(syn_it)
-        xt, xs, rp_real, a_real, r_real, _ = next(real_it)
+        xt, xs, rp_real, a_real, r_real, kk = next(real_it)
+        grp = real_ds.group_of(kk[0]) if a.balance else None
+        use_kl = a.kl_groups is None or grp in a.kl_groups
         with autocast(dtype=torch.float16, device_type="cuda"):
             x_in = torch.cat([noisy.unsqueeze(0), xs], 0).to(dev)  # [2, 1, T]
             rp = torch.cat([rp_syn.unsqueeze(0), rp_real], 0).to(dev)
@@ -243,18 +263,23 @@ def main():
                     lta_t, ltr_t = teacher(features(tf, xt.to(dev)), room_params=rp_real.to(dev))[3:5]
                     z_t, H_t = t_taps.z.float(), t_taps.H.float()
                 z_s, H_s = s_taps.z[1:].float(), s_taps.H[1:].float()
-                terms["real_kl_angle"] = kl_term(lta_t, la[1:])
-                terms["real_kl_radius"] = kl_term(ltr_t, lr_[1:])
-                terms["real_kl"] = terms["real_kl_angle"] + terms["real_kl_radius"]
                 terms["real_emb"] = (((z_s - z_t) / sig_d) ** 2).mean()
                 terms["real_trunk"] = ((H_s - H_t).abs() / sig_c).mean()
-                real = terms["real_kl"] + terms["real_emb"] + terms["real_trunk"]
+                real = terms["real_emb"] + terms["real_trunk"]
+                if use_kl:
+                    terms["real_kl_angle"] = kl_term(lta_t, la[1:])
+                    terms["real_kl_radius"] = kl_term(ltr_t, lr_[1:])
+                    terms["real_kl"] = terms["real_kl_angle"] + terms["real_kl_radius"]
+                    real = real + terms["real_kl"]
             else:
                 terms["real_angle"] = ang_loss(la[1:], a_real.to(dev))
                 terms["real_radius"] = rad_loss(lr_[1:], r_real.to(dev))
                 real = w["angle"] * terms["real_angle"] + w["radius"] * terms["real_radius"]
             loss = syn + real
         terms["syn_total"], terms["real_total"], terms["loss"] = syn, real, loss
+        if grp is not None:  # per-group copies of the real terms (logged averages over that group's clips)
+            for k_ in [k for k in terms if k.startswith("real_")]:
+                terms[f"{grp}_{k_}"] = terms[k_]
         if not torch.isfinite(loss):
             bad += 1
             if bad >= 100:
@@ -266,6 +291,7 @@ def main():
         scaler.scale(loss / a.accum).backward()
         for k, v in terms.items():
             acc[k] = acc.get(k, 0.0) + float(v.detach())
+            cnt[k] = cnt.get(k, 0) + 1
         micro += 1
         if micro % a.accum:
             continue
@@ -280,9 +306,11 @@ def main():
             rec = {"step": step, "lr": opt.param_groups[0]["lr"], "grad_scale": sc,
                    "grad_norm_scaled": float(gn), "grad_norm_unscaled": float(gn) / sc,
                    "sec": time.time() - t0, "mem_gb": torch.cuda.max_memory_allocated(dev) / 2 ** 30}
-            rec.update({k: v / (50 * a.accum) for k, v in acc.items()})
+            rec.update({k: v / cnt[k] for k, v in acc.items()})  # mean over the micro-batches that had the term
+            if grp is not None or a.balance:
+                rec.update({f"n_{k}": c for k, c in cnt.items() if k.endswith("real_total")})
             logf.write(json.dumps(rec) + "\n")
-            acc = {}
+            acc, cnt = {}, {}
             if step % 500 == 0:
                 print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in rec.items()}),
                       flush=True)
