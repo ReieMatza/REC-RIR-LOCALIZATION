@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T23:26Z Distill-CV f2 D (held out S0+S2) step 5000: A0 order 1.00 r +0.86 raw 30.2; A1 order 0.29 r -0.51 raw 62.1; pooled order 0.65 r +0.15 raw 46.1; memo raw 23.0; synthetic guard 19.11 deg.
 - 2026-12-09T23:18Z Distill-CV f2 L (held out S0+S2) step 5000: A0 order 1.00 r +0.97 raw 18.5; A1 order 0.55 r -0.36 raw 43.6; pooled order 0.77 r +0.47 raw 31.0; memo raw 12.4; synthetic guard 18.58 deg.
 - 2026-12-09T21:28Z Distill-CV f1 D (held out S0+S1) step 5000: A0 order 1.00 r +0.88 raw 33.6; A1 order 1.00 r +0.95 raw 28.2; pooled order 1.00 r +0.92 raw 30.9; memo raw 21.0; synthetic guard 18.61 deg.
 - 2026-12-09T21:25Z Distill-CV f1 L (held out S0+S1) step 5000: A0 order 1.00 r +0.86 raw 42.0; A1 order 0.96 r +0.87 raw 43.4; pooled order 0.98 r +0.86 raw 42.7; memo raw 5.2; synthetic guard 18.32 deg.
