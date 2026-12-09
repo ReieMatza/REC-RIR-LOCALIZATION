@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T12:07Z Distill pilot report: reports/distill/report.md. Verdicts at step 20000: D PARTIAL (held-out S3+S7 raw 26.9 deg, edge 0.00, arrays-swapped +24.1, synth guard 18.33 vs 19.26; criterion 1 not met: sign acc 0.71, within-mic r 0.36; not 5 deg better than L 27.4). L PARTIAL (raw 27.4, sign acc 0.58, within-mic r -0.01; fits training sources to 2.2 deg). D met criterion 1 at steps 2500-7500 (0.87/0.56, 0.85/0.64, 0.77/0.54) and lost it after. D-film cancelled, no results. D-big smoke test passed (KL on G1 only, groups ~1/3 each); launching D-big (GPU 0) and L-big (GPU 1), 7500 steps.
 - 2026-12-09T10:54Z Distill D step 20000: held-out S3+S7 measured raw 26.9 deg, edge 0.00, sign acc 0.71, within-mic r +0.36, raw with arrays swapped 51.0; synthetic guard 18.33 deg (locked 19.26).
 - 2026-12-09T10:46Z Distill L: all checkpoints evaluated (last step 20000).
 - 2026-12-09T10:45Z Distill L step 20000: held-out S3+S7 measured raw 27.4 deg, edge 0.00, sign acc 0.58, within-mic r -0.01, raw with arrays swapped 47.4; synthetic guard 17.91 deg (locked 19.26).

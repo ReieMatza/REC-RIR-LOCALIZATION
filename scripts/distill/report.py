@@ -237,6 +237,33 @@ def main():
               f"{refs['trainsrc_const_raw_mae_deg_withS8']:.2f}°); oracle per-microphone constant {refs['const_raw_mae_deg']:.2f}° (oracle, not a gate); "
               "twin-adapt pilot P-twin 56.1°, P-meas 44.6° (phase2.md); twin ceiling 20.4° (earlier) / "
               f"{r0['E3_twin']['all']['raw_mae_deg']:.2f}° (locked model on the original twin of the 220 RIRs, this protocol run).", ""]
+    # Observations (computed; not verdicts)
+    def c1(x):
+        n = x["E1_normal"]["all"]
+        return n["sign_acc"] >= 0.75 and n["within_mic_r"] >= 0.5
+
+    def sp(st):
+        return f"{st:,}".replace(",", " ")
+    ob = ["## Observations (computed from the tables; not verdicts)", ""]
+    for a in ("D", "L"):
+        met = [st for st in STEPS if res(a, st) is not None and c1(res(a, st))]
+        if met:
+            ob.append(f"- Arm {a} met criterion 1 (sign acc ≥ 0.75 and within-mic r ≥ 0.5) at step(s) "
+                      + ", ".join(f"{sp(st)} ({res(a, st)['E1_normal']['all']['sign_acc']:.2f} / "
+                                  f"{res(a, st)['E1_normal']['all']['within_mic_r']:.2f})" for st in met)
+                      + (f", but not at step {sp(LAST)}." if LAST not in met else "."))
+        else:
+            ob.append(f"- Arm {a} did not meet criterion 1 at any checkpoint.")
+    if rD is not None and rL is not None:
+        ob.append(f"- On the training sources (E4), L reaches {rL['E4_train']['all']['raw_mae_deg']:.1f}° raw and D "
+                  f"{rD['E4_train']['all']['raw_mae_deg']:.1f}°. On the held-out sources the two are close "
+                  f"(D {rD['E1_normal']['all']['raw_mae_deg']:.1f}°, L {rL['E1_normal']['all']['raw_mae_deg']:.1f}°), and L's "
+                  f"within-microphone r is {rL['E1_normal']['all']['within_mic_r']:.2f}: L fits the training positions without "
+                  "ordering the held-out sources.")
+        ob.append("- D copies the teacher's twin errors on the training sources (per source × array table below; e.g. S1 on A0 "
+                  "is mirrored by both the teacher on the twin and D on the measured RIRs).")
+    ob.append("")
+    lines += ob
     for arm in ("D", "L"):
         rows_e1, rows_o = [], []
         for s in [0] + STEPS:
