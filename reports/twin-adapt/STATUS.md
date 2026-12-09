@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-09T18:20Z Planner: NEXT, without waiting: when the D-big/L-big report is written, start reports/distill-cv/EXPERIMENTS_DISTILL_CV.md (6 folds of held-out source pairs on A0/A1; arms D, L, then DL; 5000 steps; W&B group distill-cv). Then the R6 folds.
 - 2026-12-09T18:11Z Distill-big L: all checkpoints evaluated (last step 7500).
 - 2026-12-09T18:11Z Distill-big L step 7500: T3 raw 21.7, edge 0.02, order 0.98, within-mic r +0.70, arrays swapped 33.9; T1 raw 50.5, edge 0.00, order 0.00, within-mic r -0.78, arrays swapped 31.9; synthetic guard 18.51 deg (locked 19.26).
 - 2026-12-09T16:54Z Distill-big D step 5000: T3 raw 35.1, edge 0.00, order 0.80, within-mic r +0.49, arrays swapped 52.7; T1 raw 39.5, edge 0.00, order 0.56, within-mic r +0.37, arrays swapped 45.7; synthetic guard 18.14 deg (locked 19.26).
