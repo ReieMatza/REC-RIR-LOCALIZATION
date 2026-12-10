@@ -1,0 +1,628 @@
+{
+ "rule": "C: per fold (f1, f2, f5) and k in 1, 2, 3, the k-combinations of the fold's four training sources in lexicographic order; numpy.random.default_rng([2026, fold, k]).choice(n_combinations, 2, replace=False); s1/s2 = the two picks in ascending index order. D: fixed by the plan.",
+ "runs": [
+  {
+   "name": "lc-f1-n1-s1",
+   "part": "C",
+   "fold": 1,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S2"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 38,
+   "pairs_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "lc-f1-n1-s2",
+   "part": "C",
+   "fold": 1,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S6"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 80,
+   "pairs_by_source_array": {
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f1-n2-s1",
+   "part": "C",
+   "fold": 1,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S2",
+    "S3"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 104,
+   "pairs_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  },
+  {
+   "name": "lc-f1-n2-s2",
+   "part": "C",
+   "fold": 1,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 142,
+   "pairs_by_source_array": {
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f1-n3-s1",
+   "part": "C",
+   "fold": 1,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S2",
+    "S3",
+    "S6"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 184,
+   "pairs_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f1-n3-s2",
+   "part": "C",
+   "fold": 1,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 208,
+   "pairs_by_source_array": {
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f2-n1-s1",
+   "part": "C",
+   "fold": 2,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S1"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 54,
+   "pairs_by_source_array": {
+    "S1_A1": 54
+   }
+  },
+  {
+   "name": "lc-f2-n1-s2",
+   "part": "C",
+   "fold": 2,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S7"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 62,
+   "pairs_by_source_array": {
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f2-n2-s1",
+   "part": "C",
+   "fold": 2,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S1",
+    "S3"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 120,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  },
+  {
+   "name": "lc-f2-n2-s2",
+   "part": "C",
+   "fold": 2,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 142,
+   "pairs_by_source_array": {
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f2-n3-s1",
+   "part": "C",
+   "fold": 2,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S1",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 196,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f2-n3-s2",
+   "part": "C",
+   "fold": 2,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 208,
+   "pairs_by_source_array": {
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f5-n1-s1",
+   "part": "C",
+   "fold": 5,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 86,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51
+   }
+  },
+  {
+   "name": "lc-f5-n1-s2",
+   "part": "C",
+   "fold": 5,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 80,
+   "pairs_by_source_array": {
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f5-n2-s1",
+   "part": "C",
+   "fold": 5,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 166,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f5-n2-s2",
+   "part": "C",
+   "fold": 5,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S1",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 92,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "lc-f5-n3-s1",
+   "part": "C",
+   "fold": 5,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S2",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 204,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f5-n3-s2",
+   "part": "C",
+   "fold": 5,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 172,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "spk-f5-with",
+   "part": "D",
+   "fold": 5,
+   "n": 3,
+   "variant": "with",
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "reuse": null,
+   "pairs_after_filter": 220,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "spk-f5-without",
+   "part": "D",
+   "fold": 5,
+   "n": 3,
+   "variant": "without",
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "reuse": null,
+   "pairs_after_filter": 178,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "spk-f4-with",
+   "part": "D",
+   "fold": 4,
+   "n": 3,
+   "variant": "with",
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "reuse": null,
+   "pairs_after_filter": 202,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "spk-f4-without",
+   "part": "D",
+   "fold": 4,
+   "n": 3,
+   "variant": "without",
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "reuse": null,
+   "pairs_after_filter": 178,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  }
+ ]
+}
