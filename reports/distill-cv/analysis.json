@@ -5,8 +5,13 @@
   "n_units": 12,
   "arms": {
    "D": {
-    "complete": false,
-    "n_units_done": 10
+    "complete": true,
+    "units_correct": 8,
+    "mean_within_mic_r": 0.3564155790386819,
+    "mean_raw": 36.37389731060606,
+    "mean_const_raw": 46.12997035796818,
+    "generalizes": false,
+    "needed_correct": 9
    },
    "L": {
     "complete": false,
@@ -24,8 +29,13 @@
   "n_units": 11,
   "arms": {
    "D": {
-    "complete": false,
-    "n_units_done": 9
+    "complete": true,
+    "units_correct": 7,
+    "mean_within_mic_r": 0.33351512038529624,
+    "mean_raw": 37.18798685950413,
+    "mean_const_raw": 45.183682754147114,
+    "generalizes": false,
+    "needed_correct": 9
    },
    "L": {
     "complete": false,
