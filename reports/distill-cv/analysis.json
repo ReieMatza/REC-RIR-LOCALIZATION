@@ -6,7 +6,7 @@
   "arms": {
    "D": {
     "complete": false,
-    "n_units_done": 4
+    "n_units_done": 6
    },
    "L": {
     "complete": false,
@@ -25,7 +25,7 @@
   "arms": {
    "D": {
     "complete": false,
-    "n_units_done": 4
+    "n_units_done": 5
    },
    "L": {
     "complete": false,
