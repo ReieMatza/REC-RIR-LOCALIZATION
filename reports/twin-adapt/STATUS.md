@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-10T20:48Z Data-limit lc-f2-n1-s1 (fold 2, train S1, 54 pairs) step 2500: A0 order 1.00 r +0.89 raw 40.8 cov 0.00; A1 order 0.53 r -0.19 raw 77.4 cov 0.00; synthetic guard 18.99 deg.
 - 2026-12-10T20:06Z Data-limit lc-f1-n1-s2 (fold 1, train S6, 80 pairs) step 2500: A0 order 0.76 r +0.63 raw 79.5 cov 0.00; A1 order 1.00 r +0.93 raw 64.8 cov 0.00; synthetic guard 19.00 deg.
 - 2026-12-10T20:03Z Data-limit lc-f1-n1-s1 (fold 1, train S2, 38 pairs) step 2500: A0 order 0.78 r +0.69 raw 50.5 cov 0.00; A1 order 0.71 r +0.74 raw 38.6 cov 0.00; synthetic guard 19.10 deg.
 - 2026-12-10T19:11Z R6 (10-fold version, no GPU): reports/round2/R6_10fold.md from the completed run r6-dechorate-source-holdout-s2033 (2 sources held out per fold). Few-shot heads-only fine-tuning does NOT generalize: pooled raw 65.2 deg (zero-shot 78.8) is above the training-source constant 50.8 in 10/10 folds; within-mic order reversed (pair order 0.20, 0/10 folds > 0.5, vs zero-shot 0.56, 7/10); shuffled metadata 67.0. Note: two runs are called R6; the planner's R6 = twin-adapt phase 3 (1 source per fold), folds 2-6 run after data-limit -> reports/round2/R6.md.
