@@ -218,7 +218,7 @@ def report6():
           "$PY scripts/distill/dl_run.py queue --gpu 0 --which C6 &  # one worker per GPU: train, evaluate (serially:",
           "$PY scripts/distill/dl_run.py queue --gpu 1 --which C6 &  #   24 GB), W&B sync, STATUS line, dl6 tables, push",
           "$PY scripts/distill/dl6.py report                        # this report", "```", "",
-          f"Runs: `/storage/reie/experiments/data-limit/lc/<name>`. Commit at generation: `{commit}`."]
+          f"Runs: the new C6 runs are written to `/storage/reie/experiments/data-limit/spk/<name>` (dl_run.run_dir files every non-C part under spk/), with symlinks `data-limit/lc/<name>`; f1/f2/f5 k = 1–3 runs in `data-limit/lc/<name>`. Commit at generation: `{commit}`."]
     (OUT / "report_6fold.md").write_text("\n".join(L) + "\n")
     return v, txt, cv, ctxt
 
