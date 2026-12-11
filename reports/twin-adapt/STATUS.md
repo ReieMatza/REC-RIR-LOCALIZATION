@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-11T20:15Z Planner: the previous worker was shut down. NEW WORKER (2x A5000): read reports/HANDOFF_WORKER3.md and follow its queue without waiting (task 0 stock-take, 1 learning-curve constants, 2 R6 report, 3 R1 array-swap column, 4 six-fold learning curve).
 - 2026-12-11T03:49Z Data-limit report: reports/data-limit/report.md. C (learning curve): DATA-LIMITED (mean within-mic r k=1 +0.35, k=2 +0.33, k=3 +0.59, k=4 +0.54; k=4 > k=1: yes; k=4 − k=2 = +0.21 (≥ 0.15: yes); |k=3 − k=2| = 0.26, |k=4 − k=2| = 0.21 (both ≤ 0.05: no)). D (loudspeaker type): does NOT matter by the fixed rule (f5: with 12.8° vs without 47.6° (difference +34.9°); f4: with 55.1° vs without 36.5° (difference -18.6°)). A/B as in AB.md. Next: R6 = twin-adapt phase 3 folds 2-6 (starts automatically when the data-limit queue exits).
 - 2026-12-11T03:49Z R6 (twin-adapt phase 3): folds 2-6 finished (see /storage/reie/experiments/twin-adapt/phase3-source-holdout-g0, /storage/reie/experiments/twin-adapt/phase3-source-holdout-g1); report next.
 - 2026-12-11T03:48Z Data-limit spk-f4-without (fold 4, train S0+S1+S2, 178 pairs) step 2500: A0 order 0.33 r -0.20 raw 26.8 cov 1.00; A1 order 0.53 r +0.24 raw 44.0 cov 1.00; omni S6 raw 36.5 edge 0.00; synthetic guard 20.56 deg.
