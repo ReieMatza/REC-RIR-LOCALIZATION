@@ -3,7 +3,8 @@
 # (group r6-phase3). Waits for the given PIDs (the data-limit queue worker of each GPU) before using that GPU.
 # The interrupted, empty fold folders 2 and 3 are renamed aside (never deleted). --resume skips folds 0 and 1
 # (summary + preds exist) but re-scores their zero-shot, so the pooled summary covers all 7 folds.
-# Usage: bash scripts/twin_adapt/run_phase3_r6.sh <pid_gpu0> <pid_gpu1>
+# Usage: bash scripts/twin_adapt/run_phase3_r6.sh <pid_gpu0> <pid_gpu1>   (pass 0 0 to start at once)
+# The key file holds a line WANDB_API_KEY=<key>; only the value is exported (never printed).
 set -u
 REPO=/storage/reie/REC-RIR-LOCALIZATION
 PY=/storage/reie/.venv_custom_ssh/bin/python
@@ -24,9 +25,9 @@ open(p, "w").write("\n".join(lines[:2] + [f"- {t} {sys.argv[1]}"] + lines[2:]))
 EOF
 }
 run_folds() {  # $1 gpu  $2 folds  $3 exp suffix  $4 pid to wait for
-  while kill -0 "$4" 2>/dev/null; do sleep 60; done
+  while [ "$4" != 0 ] && kill -0 "$4" 2>/dev/null; do sleep 60; done
   echo "=== $(date -u +%FT%TZ) R6 resume folds $2 on GPU $1 ===" >> ${OUT}-$3/run.log
-  WANDB_API_KEY="$(head -n1 /storage/reie/.WANDB_KEY)" CUDA_VISIBLE_DEVICES=$1 PYTHONUNBUFFERED=1 $PY -u scripts/train_but_loso.py \
+  WANDB_API_KEY="$(sed -n "s/^WANDB_API_KEY=//p" /storage/reie/.WANDB_KEY | head -n1 | tr -d "\"' \r")" CUDA_VISIBLE_DEVICES=$1 PYTHONUNBUFFERED=1 $PY -u scripts/train_but_loso.py \
     --exp ${OUT}-$3 \
     --checkpoint /storage/reie/experiments/free-mic-z-h100-miczfree-s2033/ckpt/best.tar \
     --config config/Rec-RIR-heads-only-free-mic-z-h100-miczfree-s2033-2gpu.toml \
@@ -37,7 +38,8 @@ run_folds() {  # $1 gpu  $2 folds  $3 exp suffix  $4 pid to wait for
     --eval-speech config/reie_validation_speech_local.txt \
     --noise config/reie_train_noise_8s_local.txt \
     --wandb-mode online --wandb-group r6-phase3 --resume --run-name r6-phase3-$3 >> ${OUT}-$3/run.log 2>&1
-  echo "=== $(date -u +%FT%TZ) exit $? ===" >> ${OUT}-$3/run.log
+  rc=$?
+  echo "=== $(date -u +%FT%TZ) exit $rc ===" >> ${OUT}-$3/run.log
 }
 run_folds 0 0,2,4,6 g0 "$1" &
 P0=$!

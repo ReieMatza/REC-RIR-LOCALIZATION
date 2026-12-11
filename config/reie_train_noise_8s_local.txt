@@ -1,0 +1,15 @@
+/storage/reie/experiments/_cache/noise_8s/babble.wav
+/storage/reie/experiments/_cache/noise_8s/buccaneer1.wav
+/storage/reie/experiments/_cache/noise_8s/buccaneer2.wav
+/storage/reie/experiments/_cache/noise_8s/destroyerengine.wav
+/storage/reie/experiments/_cache/noise_8s/destroyerops.wav
+/storage/reie/experiments/_cache/noise_8s/f16.wav
+/storage/reie/experiments/_cache/noise_8s/factory1.wav
+/storage/reie/experiments/_cache/noise_8s/factory2.wav
+/storage/reie/experiments/_cache/noise_8s/hfchannel.wav
+/storage/reie/experiments/_cache/noise_8s/leopard.wav
+/storage/reie/experiments/_cache/noise_8s/m109.wav
+/storage/reie/experiments/_cache/noise_8s/machinegun.wav
+/storage/reie/experiments/_cache/noise_8s/pink.wav
+/storage/reie/experiments/_cache/noise_8s/volvo.wav
+/storage/reie/experiments/_cache/noise_8s/white.wav
