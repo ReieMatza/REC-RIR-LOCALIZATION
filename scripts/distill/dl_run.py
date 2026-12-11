@@ -83,8 +83,14 @@ def subsets():
         print(r["name"], r["train"], r["pairs_after_filter"], r.get("reuse"))
 
 
+SUBSETS6 = OUT / "subsets_f346.json"  # handoff 3, task 4 (part "C6": f3/f4/f6 k = 1-3 and lc-f<k>-n4); see dl6.py
+
+
 def runs():
-    return json.loads(SUBSETS.read_text())["runs"]
+    rs = json.loads(SUBSETS.read_text())["runs"]
+    if SUBSETS6.exists():
+        rs += json.loads(SUBSETS6.read_text())["runs"]
+    return rs
 
 
 def run_dir(r):
@@ -340,11 +346,19 @@ def tables(log_wandb=True):
 
 
 # ------------------------------------------------------------------------------------------------ queue
-def queue(gpu):
+def queue(gpu, which="CD"):
     from cv_queue import claim, env_for
     from eval_distill import git_push, status_line
-    order = sorted([r for r in runs() if r["part"] == "C"], key=lambda r: (r["n"], r["fold"], r["subset"])) + \
-        [r for r in runs() if r["part"] == "D" and not r.get("reuse")]
+    if which == "C6":  # handoff 3 task 4: the six k = 4 runs first, then f3/f4/f6 by k
+        order = sorted([r for r in runs() if r["part"] == "C6"], key=lambda r: (r["n"] != 4, r["n"], r["fold"], r["subset"] or 0))
+        post = ("import dl6\ndl6.tables6()\ngit_push([dl_run.PROJECT / 'reports/twin-adapt/STATUS.md'] + dl6.report_files(), "
+                "'data-limit 6-fold: {name} evaluated')")
+    else:
+        order = sorted([r for r in runs() if r["part"] == "C"], key=lambda r: (r["n"], r["fold"], r["subset"])) + \
+            [r for r in runs() if r["part"] == "D" and not r.get("reuse")]
+        post = ("dl_run.tables()\ngit_push([dl_run.PROJECT / 'reports/twin-adapt/STATUS.md'] + [dl_run.OUT / f for f in ('interim.md', "
+                "'lc_units.csv', 'lc_curve.csv', 'learning_curve.png', 'r_vs_coverage.png', 'spk.csv') if (dl_run.OUT / f).exists()], "
+                "'data-limit: {name} evaluated')")
     env = env_for(gpu)
     ev = None
     for r in order:
@@ -396,9 +410,7 @@ om = '; '.join(f"omni {{s}} raw {{v['raw_mae_deg_rir_median']:.1f}} edge {{v['ed
 status_line(f"Data-limit {{r['name']}} (fold {{r['fold']}}, train {{'+'.join(r['train'])}}, {{r['pairs_after_filter']}} pairs) step {STEPS}: "
             + "; ".join(f"{{u}} order {{h[u]['pair_order_acc']:.2f}} r {{h[u]['within_mic_r']:+.2f}} raw {{h[u]['raw_mae_deg_rir_median']:.1f}} cov {{x['coverage_share'][u]:.2f}}" for u in ('A0', 'A1'))
             + (('; ' + om) if om else '') + f"; synthetic guard {{x['synth_1000']['angle_mae_deg']:.2f}} deg.")
-dl_run.tables()
-git_push([dl_run.PROJECT / 'reports/twin-adapt/STATUS.md'] + [dl_run.OUT / f for f in ('interim.md', 'lc_units.csv', 'lc_curve.csv', 'learning_curve.png', 'r_vs_coverage.png', 'spk.csv') if (dl_run.OUT / f).exists()],
-         'data-limit: {r['name']} evaluated')
+""" + post.format(name=r["name"]) + """
 print('evaluated and reported', flush=True)
 """
         ev = subprocess.Popen([PY, "-c", code], cwd=PROJECT, env=env, stdout=open(rd / "eval.log", "a"), stderr=subprocess.STDOUT)
@@ -412,10 +424,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["subsets", "queue", "tables"])
     ap.add_argument("--gpu", type=int)
+    ap.add_argument("--which", default="CD", choices=["CD", "C6"])
     a = ap.parse_args()
     if a.cmd == "subsets":
         subsets()
     elif a.cmd == "queue":
-        queue(a.gpu)
+        queue(a.gpu, a.which)
     else:
         tables()

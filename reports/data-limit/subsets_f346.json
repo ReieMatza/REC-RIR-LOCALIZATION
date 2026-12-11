@@ -1,0 +1,704 @@
+{
+ "rule": "Handoff 3 task 4. lc-f<k>-n4: all four training sources of fold k (k = 1..6). f3, f4, f6 and k in 1, 2, 3: the k-combinations of the fold's four training sources in lexicographic order; numpy.random.default_rng([2026, fold, k]).choice(n_combinations, 2, replace=False); s1/s2 = the two picks in ascending index order (the rule of subsets.json). Drawn before any training.",
+ "runs": [
+  {
+   "name": "lc-f1-n4",
+   "part": "C6",
+   "fold": 1,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S2",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 246,
+   "pairs_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f2-n4",
+   "part": "C6",
+   "fold": 2,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S1",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 262,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f3-n4",
+   "part": "C6",
+   "fold": 3,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 294,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f4-n4",
+   "part": "C6",
+   "fold": 4,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 240,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f5-n4",
+   "part": "C6",
+   "fold": 5,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S6"
+   ],
+   "pairs_after_filter": 258,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f6-n4",
+   "part": "C6",
+   "fold": 6,
+   "n": 4,
+   "subset": null,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 244,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  },
+  {
+   "name": "lc-f3-n1-s1",
+   "part": "C6",
+   "fold": 3,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S0"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 86,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51
+   }
+  },
+  {
+   "name": "lc-f3-n1-s2",
+   "part": "C6",
+   "fold": 3,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 80,
+   "pairs_by_source_array": {
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f3-n2-s1",
+   "part": "C6",
+   "fold": 3,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S3",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 146,
+   "pairs_by_source_array": {
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f3-n2-s2",
+   "part": "C6",
+   "fold": 3,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S3",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 128,
+   "pairs_by_source_array": {
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f3-n3-s1",
+   "part": "C6",
+   "fold": 3,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S0",
+    "S3",
+    "S6"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 232,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43
+   }
+  },
+  {
+   "name": "lc-f3-n3-s2",
+   "part": "C6",
+   "fold": 3,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S0",
+    "S3",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S3",
+    "S6",
+    "S7"
+   ],
+   "pairs_after_filter": 214,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f4-n1-s1",
+   "part": "C6",
+   "fold": 4,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 86,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51
+   }
+  },
+  {
+   "name": "lc-f4-n1-s2",
+   "part": "C6",
+   "fold": 4,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 62,
+   "pairs_by_source_array": {
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f4-n2-s1",
+   "part": "C6",
+   "fold": 4,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 124,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "lc-f4-n2-s2",
+   "part": "C6",
+   "fold": 4,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S1",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 116,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f4-n3-s1",
+   "part": "C6",
+   "fold": 4,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 178,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "lc-f4-n3-s2",
+   "part": "C6",
+   "fold": 4,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S2",
+    "S7"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S7"
+   ],
+   "pairs_after_filter": 186,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S7_A0": 33,
+    "S7_A1": 29
+   }
+  },
+  {
+   "name": "lc-f6-n1-s1",
+   "part": "C6",
+   "fold": 6,
+   "n": 1,
+   "subset": 1,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S0"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 86,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51
+   }
+  },
+  {
+   "name": "lc-f6-n1-s2",
+   "part": "C6",
+   "fold": 6,
+   "n": 1,
+   "subset": 2,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S3"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 66,
+   "pairs_by_source_array": {
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  },
+  {
+   "name": "lc-f6-n2-s1",
+   "part": "C6",
+   "fold": 6,
+   "n": 2,
+   "subset": 1,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 140,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54
+   }
+  },
+  {
+   "name": "lc-f6-n2-s2",
+   "part": "C6",
+   "fold": 6,
+   "n": 2,
+   "subset": 2,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S2",
+    "S3"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 104,
+   "pairs_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  },
+  {
+   "name": "lc-f6-n3-s1",
+   "part": "C6",
+   "fold": 6,
+   "n": 3,
+   "subset": 1,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 178,
+   "pairs_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2
+   }
+  },
+  {
+   "name": "lc-f6-n3-s2",
+   "part": "C6",
+   "fold": 6,
+   "n": 3,
+   "subset": 2,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pool": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "pairs_after_filter": 158,
+   "pairs_by_source_array": {
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41
+   }
+  }
+ ]
+}
