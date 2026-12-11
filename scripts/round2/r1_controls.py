@@ -28,6 +28,7 @@ TAGS = [
     ("zero", "Before fine-tuning"),
     ("ft", "After fine-tuning"),
     ("shuffle", "After FT, permuted metadata (next group)"),
+    ("arrayswap", "After FT, metadata swapped between arrays (A0_Mk <-> A1_M(k+5))"),
     ("nn", "Nearest training microphone"),
     ("train_const", "Constant from training labels (room x array)"),
     ("train_room", "Constant from training labels (room, other array)"),
@@ -77,6 +78,9 @@ def process(fold_dir, cat):
         extra["train_room"] = train_room_preds(test_keys, train_keys, cat)
     if summary.get("split") == "micsrc":
         extra["trainsrc_mic"] = trainsrc_mic_preds(test_keys, summary, cat)
+    sw = OUT / "arrayswap" / fold_dir.parent.name / fold_dir.name / "preds_ft_arrayswap.csv"  # scripts/round2/r1_arrayswap.py
+    if sw.exists():
+        extra["arrayswap"] = cc.align_model_points(cc.per_rir_from_preds(sw), [cat[k]["rir_path"] for k in test_keys])
     for tag, pts in extra.items():
         for s8tag, wo in (("all", False), ("nos8", True)):
             m = cc.metrics_block(pts, without_s8=wo)

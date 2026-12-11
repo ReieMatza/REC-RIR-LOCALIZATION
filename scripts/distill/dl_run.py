@@ -415,6 +415,8 @@ print('evaluated and reported', flush=True)
 """
         ev = subprocess.Popen([PY, "-c", code], cwd=PROJECT, env=env, stdout=open(rd / "eval.log", "a"), stderr=subprocess.STDOUT)
         print(f"GPU {gpu}: {r['name']} trained; evaluation started", flush=True)
+        if which == "C6":  # 24 GB GPUs: training (~17 GB) and evaluation (~8 GB) do not fit together; evaluate first
+            ev.wait()
     if ev is not None:
         ev.wait()
     print(f"GPU {gpu}: queue finished", flush=True)

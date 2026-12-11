@@ -46,4 +46,10 @@ P0=$!
 run_folds 1 1,3,5 g1 "$2" &
 P1=$!
 wait $P0 $P1
-status "R6 (twin-adapt phase 3): folds 2-6 finished (see ${OUT}-g0, ${OUT}-g1); report next."
+# Report only what is on disk: a fold is finished when its summary.json exists (the 2026-12-11 03:49Z line was wrong).
+N=$(ls ${OUT}-g0/fold_0[0246]_S*/summary.json ${OUT}-g1/fold_0[135]_S*/summary.json 2>/dev/null | wc -l)
+if [ "$N" = 7 ]; then
+  status "R6 (twin-adapt phase 3): all 7 folds have summary.json (see ${OUT}-g0, ${OUT}-g1); report next."
+else
+  status "R6 (twin-adapt phase 3): BLOCKED, only $N of 7 folds have summary.json after the run (see ${OUT}-g0/run.log, ${OUT}-g1/run.log)."
+fi
