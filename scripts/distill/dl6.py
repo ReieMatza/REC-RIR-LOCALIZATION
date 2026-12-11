@@ -186,12 +186,51 @@ def tables6(log_wandb=True):
     return t, c, (v, txt), (cv, ctxt), ref
 
 
+def report6():
+    import subprocess
+    t, c, (v, txt), (cv, ctxt), ref = tables6()
+    commit = subprocess.run(["git", "-C", str(dl_run.PROJECT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    c6 = [r for r in dl_run.runs() if r["part"] == "C6"]
+    n_done = t[t.part == "C6"].name.nunique()
+    L = ["# Learning curve on all six folds (handoff 3, task 4)", "",
+         "Written by worker 3 (`scripts/distill/dl6.py report`). Plan: `EXPERIMENTS_DATA_LIMIT.md` section C and "
+         "`HANDOFF_WORKER3.md` tasks 1 and 4. Arm D, 2 500 steps (cosine 1e-4 → 1e-6 over 2 500 steps), teacher filter, "
+         "per-GPU batch 2 × 2-step accumulation on one RTX A5000 per run, W&B group `data-limit`.", "",
+         f"{n_done} of {len(c6)} new runs evaluated" + ("" if n_done == len(c6) else " (**incomplete**)") + ".", "",
+         "## Readings (rules fixed in advance)", "",
+         f"- **Data-limit plan C, six folds: {v}.** {txt}.",
+         f"- **Task 1 rule, six folds (D's raw error at least 10° below the training-source constant at every k ≥ 2): {cv}.** {ctxt}.",
+         "", "## Pooled curve (units = fold × array; 12 units per k and subset)", "",
+         "k = 0: locked model (epoch 40) on each fold's held-out pair. k = 1–3: two subsets per fold (f1, f2, f5: "
+         "`subsets.json`, trained by the previous worker on 48 GB GPUs; f3, f4, f6: `subsets_f346.json`, this worker). "
+         "k = 4: `lc-f<k>-n4`, fresh 2 500-step runs with all four training sources. Evaluation: held-out pair of the fold, "
+         "20 clips per RIR, SNR 20 dB, seed 42, per array; raw = per-RIR-median raw error (°); const = training-source "
+         "constant (task 1) of the run's subset on the same RIRs; synth = synthetic guard on 1 000 clips (°).", "",
+         md(c, digits={"n": 0, "n_units": 0, "n_folds": 0}), "", "![learning_curve_6fold.png](learning_curve_6fold.png)", "",
+         "## Units", "", md(t.sort_values(["n", "fold", "subset", "unit"], na_position="first"),
+                            ["name", "n", "unit", "train", "correct", "order", "r", "raw", "const_raw", "D_minus_const", "coverage", "synth"]), ""]
+    if len(ref):
+        L += ["## The old k = 4 points, for comparison only", "",
+              "distill-cv D runs (5 000-step cosine) evaluated at step 2 500, which the three-fold curve used as k = 4.", "",
+              md(ref, ["name", "unit", "correct", "order", "r", "raw", "synth"]), ""]
+    L += ["## Commands", "", "```", "PY=/storage/reie/.venv_custom_ssh/bin/python",
+          "$PY scripts/distill/dl6.py subsets                       # subsets_f346.json (before training)",
+          "$PY scripts/distill/dl_run.py queue --gpu 0 --which C6 &  # one worker per GPU: train, evaluate (serially:",
+          "$PY scripts/distill/dl_run.py queue --gpu 1 --which C6 &  #   24 GB), W&B sync, STATUS line, dl6 tables, push",
+          "$PY scripts/distill/dl6.py report                        # this report", "```", "",
+          f"Runs: `/storage/reie/experiments/data-limit/lc/<name>`. Commit at generation: `{commit}`."]
+    (OUT / "report_6fold.md").write_text("\n".join(L) + "\n")
+    return v, txt, cv, ctxt
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["subsets", "tables"])
+    ap.add_argument("cmd", choices=["subsets", "tables", "report"])
     ap.add_argument("--no-wandb", action="store_true")
     a = ap.parse_args()
     if a.cmd == "subsets":
         subsets6()
+    elif a.cmd == "report":
+        print(report6())
     else:
         tables6(log_wandb=not a.no_wandb)
