@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-11T03:13Z Data-limit spk-f5-without (fold 5, train S0+S1+S2, 178 pairs) step 2500: A0 order 0.24 r -0.35 raw 60.8 cov 1.00; A1 order 0.35 r -0.35 raw 20.8 cov 1.00; omni S7 raw 47.6 edge 0.00; synthetic guard 20.09 deg.
 - 2026-12-11T02:47Z Data-limit spk-f5-with (fold 5, train S0+S1+S6, 220 pairs) step 2500: A0 order 0.80 r +0.72 raw 32.0 cov 1.00; A1 order 0.38 r +0.36 raw 29.7 cov 1.00; omni S7 raw 12.8 edge 0.00; synthetic guard 19.60 deg.
 - 2026-12-11T02:26Z Data-limit lc-f5-n3-s2 (fold 5, train S1+S2+S6, 172 pairs) step 2500: A0 order 0.96 r +0.80 raw 17.1 cov 0.00; A1 order 0.53 r -0.30 raw 21.6 cov 0.00; synthetic guard 19.51 deg.
 - 2026-12-11T02:02Z Data-limit lc-f5-n3-s1 (fold 5, train S0+S2+S6, 204 pairs) step 2500: A0 order 0.95 r +0.81 raw 27.9 cov 1.00; A1 order 0.85 r +0.42 raw 18.4 cov 1.00; synthetic guard 19.59 deg.
