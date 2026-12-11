@@ -349,6 +349,17 @@ def tables(log_wandb=True):
 def queue(gpu, which="CD"):
     from cv_queue import claim, env_for
     from eval_distill import git_push, status_line
+    if which == "C6":  # a (watchdog-restarted) R1 array-swap evaluation still on the GPUs: wait, 24 GB do not hold both
+        import os
+        import time
+        pids = Path("/storage/reie/experiments/r1-dechorate-controls/round2/arrayswap").glob("part*.pid")
+        for pf in pids:
+            while True:
+                try:
+                    os.kill(int(pf.read_text().strip()), 0)
+                except (OSError, ValueError):
+                    break
+                time.sleep(60)
     if which == "C6":  # handoff 3 task 4: the six k = 4 runs first, then f3/f4/f6 by k
         order = sorted([r for r in runs() if r["part"] == "C6"], key=lambda r: (r["n"] != 4, r["n"], r["fold"], r["subset"] or 0))
         post = ("import dl6\ndl6.tables6()\ngit_push([dl_run.PROJECT / 'reports/twin-adapt/STATUS.md'] + dl6.report_files(), "

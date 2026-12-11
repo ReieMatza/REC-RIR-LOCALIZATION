@@ -11,6 +11,10 @@ PY=/storage/reie/.venv_custom_ssh/bin/python
 OUT=/storage/reie/experiments/twin-adapt/phase3-source-holdout
 STAMP=interrupted_20261202
 cd $REPO
+# Worker 3: a task-4 queue worker restarted by the watchdog is not a child of the chain; wait for it before using the GPUs.
+for f in /storage/reie/experiments/worker3/queue6_gpu*.restarted_pid; do
+  [ -f "$f" ] && while kill -0 "$(cat $f)" 2>/dev/null; do sleep 60; done
+done
 for d in ${OUT}-g0/fold_02_S2 ${OUT}-g1/fold_03_S3; do
   [ -d "$d" ] && [ ! -e "${d}_${STAMP}" ] && mv "$d" "${d}_${STAMP}"
 done
