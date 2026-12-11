@@ -1,0 +1,2 @@
+name,fold,variant,train,reused,omni_source,omni_raw,omni_edge,A0_correct,A0_order,A0_r,A0_raw,A1_correct,A1_order,A1_r,A1_raw,synth
+spk-f5-with,5,with,"S0,S1,S6",,S7,12.756085454545456,0.0,True,0.8,0.7208161006810375,32.02132818181818,False,0.38181818181818183,0.36147139112959964,29.739307272727277,19.597999572753906
