@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-12T18:25Z Planner: worker went offline after 14:54Z. Added CLAUDE.md (worker instructions, loaded automatically by Claude Code in the repo root) and reports/QUEUE.md (the single list of what to do). Any new worker: follow CLAUDE.md; next item = QUEUE 1 (six k=3 runs of f3/f4/f6, then report_6fold.md), then QUEUE 2 (R6 folds 2-6).
 - 2026-12-12T14:54Z Data-limit lc-f6-n2-s2 (fold 6, train S2+S3, 104 pairs) step 2500: A0 order 0.56 r +0.12 raw 30.2 cov 0.00; A1 order 0.11 r -0.65 raw 36.3 cov 0.00; synthetic guard 19.05 deg.
 - 2026-12-12T14:54Z Data-limit lc-f6-n2-s1 (fold 6, train S0+S1, 140 pairs) step 2500: A0 order 0.27 r +0.39 raw 46.5 cov 1.00; A1 order 0.33 r -0.39 raw 51.3 cov 1.00; synthetic guard 19.74 deg.
 - 2026-12-12T13:10Z Data-limit lc-f4-n2-s1 (fold 4, train S0+S2, 124 pairs) step 2500: A0 order 0.40 r -0.04 raw 25.4 cov 0.50; A1 order 0.49 r +0.15 raw 46.4 cov 0.50; synthetic guard 19.62 deg.
