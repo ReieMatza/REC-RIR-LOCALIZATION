@@ -1,5 +1,7 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-12T06:14Z Data-limit lc-f3-n1-s1 (fold 3, train S0, 86 pairs) step 2500: A0 order 0.51 r -0.28 raw 31.9 cov 0.00; A1 order 0.98 r +0.93 raw 42.0 cov 0.00; synthetic guard 19.67 deg.
+- 2026-12-12T06:14Z Data-limit lc-f3-n1-s2 (fold 3, train S6, 80 pairs) step 2500: A0 order 0.16 r -0.35 raw 87.8 cov 0.00; A1 order 1.00 r +0.95 raw 33.1 cov 0.00; synthetic guard 19.23 deg.
 - 2026-12-12T04:31Z Data-limit lc-f5-n4 (fold 5, train S0+S1+S2+S6, 258 pairs) step 2500: A0 order 0.98 r +0.84 raw 23.7 cov 1.00; A1 order 0.62 r +0.31 raw 20.3 cov 1.00; synthetic guard 19.99 deg.
 - 2026-12-12T04:31Z Data-limit lc-f6-n4 (fold 6, train S0+S1+S2+S3, 244 pairs) step 2500: A0 order 0.24 r -0.29 raw 38.0 cov 1.00; A1 order 0.25 r -0.09 raw 37.6 cov 1.00; synthetic guard 19.81 deg.
 - 2026-12-12T02:47Z Data-limit lc-f3-n4 (fold 3, train S0+S3+S6+S7, 294 pairs) step 2500: A0 order 0.82 r +0.62 raw 26.0 cov 0.50; A1 order 1.00 r +0.94 raw 30.9 cov 0.50; synthetic guard 19.84 deg.
