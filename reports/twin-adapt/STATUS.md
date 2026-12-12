@@ -1,5 +1,7 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-12T02:47Z Data-limit lc-f3-n4 (fold 3, train S0+S3+S6+S7, 294 pairs) step 2500: A0 order 0.82 r +0.62 raw 26.0 cov 0.50; A1 order 1.00 r +0.94 raw 30.9 cov 0.50; synthetic guard 19.84 deg.
+- 2026-12-12T02:47Z Data-limit lc-f4-n4 (fold 4, train S0+S1+S2+S7, 240 pairs) step 2500: A0 order 0.69 r +0.54 raw 25.0 cov 1.00; A1 order 0.18 r -0.68 raw 54.6 cov 1.00; synthetic guard 19.85 deg.
 - 2026-12-12T01:04Z Hardware timing (steady state, lc-f1-n4 on one A5000, per-GPU batch 2 x 2-step accumulation, peak 16.25 GB): 2500 steps in 5141 s = 206 s per 100 steps (previous GPUs: 107 s), about 1.9x slower; evaluation at step 2500 ~19 min. Per run ~1.75 h, so the 24 task-4 runs on 2 GPUs need ~21 h (expected end ~2026-12-12T20:30Z), then the R6 folds 2-6. Watchdog: no failures so far.
 - 2026-12-12T01:03Z Data-limit lc-f1-n4 (fold 1, train S2+S3+S6+S7, 246 pairs) step 2500: A0 order 1.00 r +0.84 raw 33.7 cov 0.00; A1 order 1.00 r +0.87 raw 29.7 cov 0.00; synthetic guard 19.29 deg.
 - 2026-12-12T01:03Z Data-limit lc-f2-n4 (fold 2, train S1+S3+S6+S7, 262 pairs) step 2500: A0 order 1.00 r +0.89 raw 25.4 cov 0.50; A1 order 0.33 r -0.26 raw 55.9 cov 0.50; synthetic guard 19.75 deg.
