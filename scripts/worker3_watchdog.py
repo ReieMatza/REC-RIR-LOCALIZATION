@@ -24,7 +24,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-W = Path("/storage/reie/experiments/worker3")
+W = Path(os.environ.get("WATCHDOG_DIR", "/storage/reie/experiments/worker3"))  # worker 4: WATCHDOG_DIR=.../worker4
 REPO = Path("/storage/reie/REC-RIR-LOCALIZATION")
 PY = "/storage/reie/.venv_custom_ssh/bin/python"
 A = Path("/storage/reie/experiments/r1-dechorate-controls/round2/arrayswap")
@@ -79,7 +79,7 @@ def scan(st):
         size = f.stat().st_size
         start = off.get(k)
         if start is None:  # first sight: only lines written after the watchdog started count (R6 run.logs hold old crashes)
-            start = size if f.name == "run.log" else 0
+            start = size if f.name == "run.log" or (W.name != "worker3" and not st.get("first_scan_done")) else 0  # worker 4: logs older than the watchdog do not count
         if size < start:
             start = 0
         if size > start:
@@ -90,9 +90,12 @@ def scan(st):
             if hits:
                 event("FAIL", f"{f}: {hits[0][:200]}" + (f" (+{len(hits) - 1} more matching lines)" if len(hits) > 1 else ""), st)
         off[k] = size
+    st["first_scan_done"] = True
 
 
 def restart_r1(st):
+    if W.name != "worker3":  # R1 belonged to the worker-3 chain only
+        return
     for i in (0, 1):
         log, pidf = A / f"part{i}.log", A / f"part{i}.pid"
         if not pidf.exists() or alive(pidf.read_text().strip()):
