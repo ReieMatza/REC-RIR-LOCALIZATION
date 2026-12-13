@@ -193,16 +193,17 @@ def report6():
     c6 = [r for r in dl_run.runs() if r["part"] == "C6"]
     n_done = t[t.part == "C6"].name.nunique()
     L = ["# Learning curve on all six folds (handoff 3, task 4)", "",
-         "Written by worker 3 (`scripts/distill/dl6.py report`). Plan: `EXPERIMENTS_DATA_LIMIT.md` section C and "
+         "Written by the worker (`scripts/distill/dl6.py report`). Plan: `EXPERIMENTS_DATA_LIMIT.md` section C and "
          "`HANDOFF_WORKER3.md` tasks 1 and 4. Arm D, 2 500 steps (cosine 1e-4 → 1e-6 over 2 500 steps), teacher filter, "
-         "per-GPU batch 2 × 2-step accumulation on one RTX A5000 per run, W&B group `data-limit`.", "",
+         "per-GPU batch 2 × 2-step accumulation (effective batch 4) on one GPU per run (RTX A5000 24 GB; the last four runs, "
+         "f4 and f6 at k = 3, on one RTX 6000 Ada 48 GB, same settings), W&B group `data-limit`.", "",
          f"{n_done} of {len(c6)} new runs evaluated" + ("" if n_done == len(c6) else " (**incomplete**)") + ".", "",
          "## Readings (rules fixed in advance)", "",
          f"- **Data-limit plan C, six folds: {v}.** {txt}.",
          f"- **Task 1 rule, six folds (D's raw error at least 10° below the training-source constant at every k ≥ 2): {cv}.** {ctxt}.",
          "", "## Pooled curve (units = fold × array; 12 units per k and subset)", "",
          "k = 0: locked model (epoch 40) on each fold's held-out pair. k = 1–3: two subsets per fold (f1, f2, f5: "
-         "`subsets.json`, trained by the previous worker on 48 GB GPUs; f3, f4, f6: `subsets_f346.json`, this worker). "
+         "`subsets.json`, trained by the previous worker on 48 GB GPUs; f3, f4, f6: `subsets_f346.json`, workers 3 and 4). "
          "k = 4: `lc-f<k>-n4`, fresh 2 500-step runs with all four training sources. Evaluation: held-out pair of the fold, "
          "20 clips per RIR, SNR 20 dB, seed 42, per array; raw = per-RIR-median raw error (°); const = training-source "
          "constant (task 1) of the run's subset on the same RIRs; synth = synthetic guard on 1 000 clips (°).", "",
