@@ -132,7 +132,7 @@ def main():
     beats = [r["hold"] for r in recs if r["ft"] and r["ft"]["ang"] < r["train_const"]["ang"]]
     better0 = [r["hold"] for r in recs if r["ft"] and r["zero"] and r["ft"]["ang"] < r["zero"]["ang"]]
     L = ["# R6. dEchorate source holdout, one source per fold (twin-adapt phase 3)", "",
-         "Written by worker 3 from `scripts/round2/r6_report.py`. Plan: `EXPERIMENTS_ROUND2.md`, R6, with the corrections at "
+         "Written by the worker from `scripts/round2/r6_report.py` (folds 0, 1 earlier on 48 GB GPUs; folds 2–6 by worker 4 on one RTX 6000 Ada, one after the other, same flags: `scripts/twin_adapt/run_phase3_r6_1gpu.sh`). Plan: `EXPERIMENTS_ROUND2.md`, R6, with the corrections at "
          "its end (training-source constant as the reference, the held-out-label constant only as an oracle, metadata swapped "
          "between arrays).", ""]
     if len(folds) < 7:
