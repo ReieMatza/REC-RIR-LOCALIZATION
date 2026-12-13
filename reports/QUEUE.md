@@ -26,7 +26,7 @@ Then write `reports/data-limit/report_6fold.md` exactly as task 4 asks:
 
 ## 2. R6: one-source-held-out heads-only folds 2–6, and the report
 
-**DONE 2026-12-13T19:45Z (worker 4):** folds 2–6 trained on one GPU (`scripts/twin_adapt/run_phase3_r6_1gpu.sh`), `reports/round2/R6.md` written (commit 8516f0b).
+**DONE 2026-12-13T19:32Z (worker 4):** folds 2–6 trained on one GPU (`scripts/twin_adapt/run_phase3_r6_1gpu.sh`), `reports/round2/R6.md` written (commit 8516f0b).
 
 Folds 0 and 1 are done. Folds 2–6 never finished (see the 2026-12-11 20:09Z correction in STATUS). Run them with
 `scripts/twin_adapt/run_phase3.sh`, adapted to one GPU, all remaining folds in sequence (say what you changed), then write
@@ -34,6 +34,6 @@ Folds 0 and 1 are done. Folds 2–6 never finished (see the 2026-12-11 20:09Z co
 
 ## 3. Stop
 
-**DONE 2026-12-13T19:45Z (worker 4):** summary at the top of STATUS; worker stopped.
+**DONE 2026-12-13T19:32Z (worker 4):** summary at the top of STATUS; worker stopped.
 
 Write the summary at the top of STATUS and stop. Nothing else without a new item here.
