@@ -1,5 +1,7 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-13T18:30Z R6 fold 5 (S7 held out; same recipe; 638 train / 110 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 55.8 deg -> FT 62.5 deg (FT shuffled metadata 62.3); radius MAE 1.39 -> 1.18 m. All 7 R6 folds have summary.json; R6 extra evaluation (r6_extra_eval.py) running, then R6.md.
+- 2026-12-13T18:30Z R6 (twin-adapt phase 3): all 7 folds have summary.json (see /storage/reie/experiments/twin-adapt/phase3-source-holdout-g0, /storage/reie/experiments/twin-adapt/phase3-source-holdout-g1); report next.
 - 2026-12-13T16:44Z R6 fold 3 (S3 held out; same recipe; 638 train / 110 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 77.3 deg -> FT 32.8 deg (FT shuffled metadata 32.4); radius MAE 1.37 -> 0.46 m. Fold 5 (S7, last) running.
 - 2026-12-13T14:54Z R6 fold 6 (S8 held out; same recipe; 660 train / 88 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 144.8 deg -> FT 89.8 deg (FT shuffled metadata 89.5); radius MAE 0.92 -> 1.94 m. -g0 folds 0,2,4,6 exit 0 at 14:54Z; folds 3, 5 (-g1) running.
 - 2026-12-13T13:05Z R6 fold 4 (S6 held out; same recipe; 638 train / 110 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 54.1 deg -> FT 68.1 deg (FT shuffled metadata 67.8); radius MAE 1.21 -> 0.51 m. Fold 6 (S8) running.
