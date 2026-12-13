@@ -1,14 +1,20 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-12.
+the commit. Last updated by the planner: 2026-12-13.
+
+**Hardware note (2026-12-13):** one RTX A6000 (48 GB). Run one job at a time. Keep **per-GPU batch 2 with 2-step
+accumulation** (effective batch 4), exactly as the other learning-curve runs, so the six-fold curve stays
+comparable; do the CLAUDE.md smoke test once and record the time per 100 steps.
 
 ## 1. Six-fold learning curve: finish (task 4 of `reports/HANDOFF_WORKER3.md`)
 
-State on 2026-12-12 14:54Z:
-- **Done:** all six k = 4 runs (`lc-f<k>-n4`); f3, f4 and f6 at k = 1 and k = 2 (12 runs).
-- **Remaining:** the **six k = 3 runs** of f3, f4 and f6 (subsets in `reports/data-limit/subsets_f346.json`).
-  Check for half-done run folders first (`/storage/reie/experiments/data-limit/lc/` and `spk/`).
+State on 2026-12-13 (after the worker of 2026-12-12 evening went offline):
+- **Done:** all six k = 4 runs; f3, f4 and f6 at k = 1 and k = 2; **f3 at k = 3 (both subsets, evaluated
+  2026-12-12 20:10Z)**. That is 20 of 24.
+- **Remaining:** the **four k = 3 runs of f4 and f6** (subsets in `reports/data-limit/subsets_f346.json`), one after
+  the other. Check `/storage/reie/experiments/data-limit/lc/` and `spk/` for half-done runs first (no step-2500
+  evaluation = half-done: move to `_interrupted/` and rerun).
 
 Then write `reports/data-limit/report_6fold.md` exactly as task 4 asks:
 - the pooled six-fold curve, with spread;
@@ -19,7 +25,7 @@ Then write `reports/data-limit/report_6fold.md` exactly as task 4 asks:
 ## 2. R6: one-source-held-out heads-only folds 2–6, and the report
 
 Folds 0 and 1 are done. Folds 2–6 never finished (see the 2026-12-11 20:09Z correction in STATUS). Run them with
-`scripts/twin_adapt/run_phase3.sh` (adapt it to the available GPUs and say what you changed), then write
+`scripts/twin_adapt/run_phase3.sh`, adapted to one GPU, all remaining folds in sequence (say what you changed), then write
 `reports/round2/R6.md` as task 2 of the handoff specifies.
 
 ## 3. Stop
