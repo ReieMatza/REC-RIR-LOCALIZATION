@@ -9,7 +9,7 @@ comparable; do the CLAUDE.md smoke test once and record the time per 100 steps.
 
 ## 1. Six-fold learning curve: finish (task 4 of `reports/HANDOFF_WORKER3.md`)
 
-**DONE 2026-12-13T09:15Z (worker 4):** all 24 runs evaluated; `reports/data-limit/report_6fold.md` written (see the commit that adds it).
+**DONE 2026-12-13T09:15Z (worker 4):** all 24 runs evaluated; `reports/data-limit/report_6fold.md` written (commit 1fd562e).
 
 State on 2026-12-13 (after the worker of 2026-12-12 evening went offline):
 - **Done:** all six k = 4 runs; f3, f4 and f6 at k = 1 and k = 2; **f3 at k = 3 (both subsets, evaluated
