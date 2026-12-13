@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-13T16:44Z R6 fold 3 (S3 held out; same recipe; 638 train / 110 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 77.3 deg -> FT 32.8 deg (FT shuffled metadata 32.4); radius MAE 1.37 -> 0.46 m. Fold 5 (S7, last) running.
 - 2026-12-13T14:54Z R6 fold 6 (S8 held out; same recipe; 660 train / 88 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 144.8 deg -> FT 89.8 deg (FT shuffled metadata 89.5); radius MAE 0.92 -> 1.94 m. -g0 folds 0,2,4,6 exit 0 at 14:54Z; folds 3, 5 (-g1) running.
 - 2026-12-13T13:05Z R6 fold 4 (S6 held out; same recipe; 638 train / 110 test RIRs, 20 clips/RIR, seed 42) done: angle MAE zero-shot 54.1 deg -> FT 68.1 deg (FT shuffled metadata 67.8); radius MAE 1.21 -> 0.51 m. Fold 6 (S8) running.
 - 2026-12-13T11:05Z R6 fold 2 (S2 held out; heads-only FT of the locked model, 8 epochs, lr 1e-4, batch 8, seed 42; 638 train / 110 test RIRs, 20 clips/RIR) done on the RTX 6000 Ada (~1.6 h incl. scoring): angle MAE zero-shot 77.1 deg -> FT 37.7 deg (FT with next-group shuffled metadata 40.6); radius MAE 1.13 -> 0.30 m. Training-source constant reference comes in R6.md. Fold 4 (S6) running.
