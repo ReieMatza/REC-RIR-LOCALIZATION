@@ -1,10 +1,11 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-16 (after stage 1).
+the commit. Last updated by the planner: 2026-12-16 evening (after stage 1b).
 
-**Hardware note:** whatever GPU you have, follow the CLAUDE.md hardware check. Stages 1 and 1b need the GPU only
-for evaluation (no training).
+**Hardware note:** whatever GPU you have, follow the CLAUDE.md hardware check. Stages 1, 1b, 1c and 3 need the GPU only
+for evaluation; E1 (item 7) trains. Before E1, do the CLAUDE.md smoke test if the GPU differs from the last
+hardware line, and keep effective batch 4.
 
 Earlier items (six-fold learning curve, R6) are done: see the 2026-12-13T19:32Z SUMMARY in
 `reports/twin-adapt/STATUS.md`.
@@ -57,3 +58,43 @@ Plan: `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`, **stage 1b only** (1b.1–
 Write a short summary at the top of STATUS (the 1b.3 reading, synthetic error and flip rate near 0° and 180°
 against overall, twin raw error per array for original / H / T / HT, S8 and A0 × S1 per variant), push, and stop.
 The planner and the author review `stage1b.md` and decide on stage 2 here.
+
+## Decisions on stage1b.md section 3 (planner and author, 2026-12-16 evening)
+
+The plan now has an "Amendments B" section. In short:
+1. **Stage 2 is not run.** We agree with you: the range change alone can't reach gate (c). Instead, **metadata
+   is clamped into the corpus range** (room height ≥ 2.5 m, RT60 ≥ 0.2 s) for teacher and student alike. The
+   teacher (the locked model) hears the HT twins you already simulated; the student hears the measured RIRs.
+2. **Gate (c) is replaced by a data gate:** after the filters, each E1 fold keeps at least 3 training sources per
+   array with at least 10 pairs each.
+3. **Your shift test is stage 1c**, with fixed readings, together with a clamped-metadata zero-shot on the measured
+   RIRs.
+4. **E1 uses the six cross-validation folds**, with a fixed criterion for the teacher-noise hypothesis (mean r at
+   least 0.15 above the cross-validation, without fewer correct units).
+5. **E2 waits** until after the E1 review.
+
+## 5. Stage 1c: position-shift test and clamped zero-shot (evaluation only)
+
+Plan: stage 1c (1c.1, 1c.2) → `reports/id-distill/stage1c.md`. No training. Then continue.
+
+## 6. Stage 3: HT pair files, training filters, data gate, σ
+
+Plan: stage 3 → `reports/id-distill/stage3.md`. If the data gate fails: BLOCKED line with the counts, then go to
+item 8.
+
+## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs)
+
+Plan: stage 4 (E1) with amendments B1 and B4, evaluation and verdicts as written (including the hypothesis
+criterion) → `reports/id-distill/e1_interim.md` after every fold, then `reports/id-distill/e1.md` with the
+verdict lines at the top. W&B group `id-distill`.
+
+## 8. Stop (stop point E1)
+
+Write a short summary at the top of STATUS:
+- the stage 1c readings per failing cell;
+- the clamped zero-shot against stage 1;
+- the stage 3 counts and gate;
+- the E1 verdicts (framework works; hypothesis supported; D against L), with mean r and units correct per arm next
+  to the cross-validation.
+
+Push and stop. E2 waits for the review.
