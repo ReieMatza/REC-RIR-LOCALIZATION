@@ -5,8 +5,25 @@ For the worker. Written 2026-12-16 by the planner, agreed with the author. Follo
 curve (`reports/data-limit/report_6fold.md`). Everything not stated here is as in
 `reports/distill/EXPERIMENTS_DISTILL.md`, its `ANSWERS.md`, and `reports/distill-cv/EXPERIMENTS_DISTILL_CV.md`.
 
-**This plan runs in stages with two stop points. `QUEUE.md` lists only the stages the author has released. Do
+**This plan runs in stages with stop points (after stages 1, 1b and 3). `QUEUE.md` lists only the stages the author has released. Do
 not start a stage that `QUEUE.md` does not list.**
+
+## Amendments 2026-12-16, after stage 1 (agreed with the author)
+
+Stage 1 (`stage1.md`, commit 991ed6c) showed three things:
+- the in-distribution set is the same 685 A0/A1 pairs used before, plus 37 BUT RIRs;
+- the teacher's twin failures are concentrated at near-endfire positions (A0 × S8 3.5°, A1 × S8 177.2°, A0 × S1 13.9°);
+- the locked model localizes the in-distribution BUT measured RIRs zero-shot reasonably well (31.2° raw, within-microphone r 0.77, 37 RIRs).
+
+Changes:
+1. **New stage 1b** (evaluation only) before stage 2: synthetic error by angle, and re-simulated twins with room
+   height and RT60 inside the corpus range. Then stop point 1b.
+2. **Gate (c) of stage 2 is a number:** the new teacher on the dEchorate ID twins, for **each of A0 and A1**, raw
+   error ≤ 25° and within-microphone r ≥ 0.6. If it fails, E1 and E2 are not run; report and stop.
+3. **Fidelity** counts only units where the teacher-on-twin within-microphone r is ≥ 0.5 (see Verdicts).
+4. **The 23 pairs of `stage1/tables.md` T6** (twin's strongest peak is a reflection) are dropped from **training**
+   and kept in the **test** sets. Testing uses only the measured RIR and the label.
+5. **E2 is exploratory:** folds C236 and L212 only (no dEchorate fold), arms D and L, reported without a verdict.
 
 ## Why
 
@@ -119,6 +136,59 @@ Report the same for the candidates that failed only R11 or R12, separately.
 
 Then write a STATUS line and **stop** (stop point 1). Stage 2 starts only when `QUEUE.md` lists it.
 
+## Stage 1b: where the teacher's twin failures come from (evaluation only)
+
+No training. Locked model throughout. Code under `scripts/id_distill/`. Report: `reports/id-distill/stage1b.md`.
+
+### 1b.1 Synthetic error by angle
+
+Data: the standard synthetic test protocol (locked corpus test split, n = 5000, SNR U[5, 20] dB, held-out C2
+speech and noise lists, the seed of the 19.557° reference). If per-clip predictions of that run already exist, reuse
+them and say which run; otherwise rerun it.
+
+Per 10° bin of the true angle (0–10, …, 170–180):
+- n;
+- raw and folded angle error (mean and median);
+- **flip rate**: the share of clips with raw error > 90° and folded error < 30°;
+- distance error.
+
+Also:
+- per bin of the source's offset from the microphone's wall-parallel line (sy − my: 0–0.1, 0.1–0.25, 0.25–0.5,
+  0.5–1, > 1 m);
+- per bin of |elevation| (0–10, 10–20, 20–35°);
+- the 0–20° and 160–180° bins split by elevation (< 15° against ≥ 15°), because S8 has an elevation of 23–25°.
+
+Tables and one small plot (error and flip rate against angle).
+
+### 1b.2 Re-simulated dEchorate twins
+
+For all 685 dEchorate ID RIRs, re-simulate the twin with the twin generator, the same positions and the **same
+absorption-weight draws** as the stored twins (replay, as in the stage 1 twin check). Change only:
+- **H:** room height 2.5 m (instead of 2.355 m); RT60 unchanged;
+- **T:** RT60 = max(RT60, 0.2 s); room height unchanged;
+- **HT:** both.
+
+The room metadata given to the model matches the variant (height and/or RT60). Keep the new twins under
+`/storage/reie/experiments/id-distill/stage1b/`; never overwrite the stored twins.
+
+Evaluate the locked model on the original twins and on H, T and HT with the dEchorate protocol (20 clips per RIR,
+SNR 20 dB, seed 42, `config/reie_validation_speech_quick.txt`, `config/reie_train_noise.txt`). Report, for each
+variant:
+- raw, folded and distance error, flip rate, within-microphone r, order accuracy;
+- pooled, per array, and per array × source (the table of `stage1.md` section 4);
+- per configuration for T and HT.
+
+### 1b.3 Readings (fixed in advance)
+
+- **Range explains the flips:** a variant (H, T or HT) brings the twin raw error to **≤ 25° on each of A0 and
+  A1**, and S8 to **≤ 45° raw on both arrays**. Then stage 2 extends that parameter as planned.
+- **Endfire weakness:** no variant meets that, **and** the synthetic raw error in the 0–20° and 160–180° bins is
+  **≥ 2 × the overall synthetic raw error**. Then the flips are a weakness of the model at endfire, not a range
+  problem, and stage 2 as written would not fix them.
+- **Neither:** report it as such.
+
+Write `stage1b.md` with the reading at the top, a STATUS line, and **stop** (stop point 1b).
+
 ## Stage 2: extend the teacher (released after stop point 1)
 
 The extended ranges are room height 2.3–6 m and RT60 0.12–1.5 s, plus any other quantity that stage 1 shows
@@ -140,8 +210,9 @@ fix the final list in `QUEUE.md`.
   - **(a)** original synthetic test (standard protocol: n = 5000, SNR U[5, 20] dB, held-out C2 speech and noise
     lists) ≤ 20.06° (the locked model's 19.56° + 0.5°);
   - **(b)** lower angle error than the locked model on the supplementary test set;
-  - **(c)** on the ID dEchorate and BUT twins (stage 1 protocol), report the new teacher next to the locked model.
-    It must not be worse; a small improvement is expected.
+  - **(c)** on the dEchorate ID twins (stage 1 protocol), for **each of A0 and A1**: raw error ≤ 25° and
+    within-microphone r ≥ 0.6. Report the BUT ID twins next to the locked model as well; they must not be worse.
+    **If (c) fails, E1 and E2 are not run**: report and stop.
 
 ## Stage 3: E0 and the training filter (released with stage 2)
 
@@ -149,7 +220,8 @@ fix the final list in `QUEUE.md`.
   same tables as 1.4. Expected: the teacher on the ID twins comes close to its synthetic error, and the collapse
   on the measured RIRs remains.
 - **Teacher-reliability filter, training pairs only.** Drop an ID pair from training if the new teacher's per-RIR
-  median prediction on its twin is more than 20° from the true angle. Report the drops per room × source. **Test
+  median prediction on its twin is more than 20° from the true angle. Also drop the 23 pairs of
+  `stage1/tables.md` T6 (amendment 4). Report the drops per room × source. **Test
   sets are not filtered by teacher error**; the fidelity criterion below compares the student with the teacher
   on the same RIRs.
 - **σ** for L_emb and L_trunk: recompute with the new teacher on 2000 twin clips of the ID training pairs.
@@ -176,15 +248,16 @@ Report `reports/id-distill/stage3.md`, then **stop** (stop point 2).
   - D: L_KL (τ = 2) + L_emb + L_trunk on all real pairs. L: the original localization losses with the true labels.
 - **Units.** Fold × array, for each array with at least 3 microphone positions where both held-out sources are ID.
 
-## Stage 5: E2, new rooms (dEchorate ID + BUT ID)
+## Stage 5: E2, new rooms (dEchorate ID + BUT ID), exploratory
 
-- **Folds.** Each BUT room with ID data (at least 3 ID microphone positions and at least 2 ID source positions)
-  held out in turn, plus **dEchorate as one held-out "room"** (all its configurations together).
+- **Exploratory:** reported without a verdict (amendment 5).
+- **Folds.** **C236** and **L212** held out in turn (the BUT rooms with at least 3 ID microphone positions and at
+  least 2 ID source positions). There is no dEchorate fold.
 - **Training per fold.** All ID pairs of the other rooms, after the training filter. The real half of every batch
   is drawn **equally from each training room**, with dEchorate counting as one room (sampling with replacement
   inside a room).
 - Arms, steps, replay and frozen parts as in E1.
-- **Units.** One per fold (the held-out room). For dEchorate, also report the result per array.
+- **Units.** One per fold (the held-out room).
 
 ## Evaluation (every run, at 2 500 and 5 000)
 
@@ -213,18 +286,18 @@ dEchorate protocol on the fold's held-out ID RIRs, measured:
   same RIRs;
 - the student's raw error ≤ the teacher-on-twin raw error + 10°.
 
+A unit **counts for fidelity** only if the teacher-on-twin within-microphone r is ≥ 0.5 in that unit. The fidelity
+criterion below needs at least 6 counted units. Units that don't count are reported separately.
+
 **E1, the framework works** (per arm) if all of these hold:
 - at least 75 % of units correct;
 - mean within-microphone r ≥ 0.5;
 - raw error below the training-source constant in at least 75 % of units;
-- fidelity in at least 75 % of units;
+- fidelity in at least 75 % of the counted units (at least 6 counted units);
 - synthetic guard ≤ new teacher + 2°.
 
-**E2, it generalizes to new rooms** (per arm) if all of these hold:
-- at least 4 of 5 folds correct (or all but one, if there are fewer folds);
-- mean within-microphone r ≥ 0.4;
-- raw error below the training-label constant in at least 4 of 5 folds;
-- synthetic guard ≤ new teacher + 2°.
+**E2** is exploratory (amendment 5). Report per fold and arm whether the held-out sources are ordered correctly,
+the within-microphone r, the raw error against the training-label constant, and the synthetic guard. No verdict.
 
 **D better than L:** D's within-microphone r higher in at least 75 % of units, and a mean difference ≥ 0.2.
 Otherwise "neither better" (or "L better" by the same rule).
