@@ -41,7 +41,7 @@ The plan now has an "Amendments 2026-12-16" section. In short:
 5. **The 23 pairs of T6 (point 6):** dropped from training, kept in the test sets.
 6. **E2 (point 7):** exploratory, folds C236 and L212 only, no dEchorate fold, no verdict.
 
-## 3. In-distribution distillation, stage 1b: synthetic error by angle, re-simulated twins
+## 3. In-distribution distillation, stage 1b: synthetic error by angle, re-simulated twins — DONE (2026-12-16, commit b06dad2)
 
 Plan: `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`, **stage 1b only** (1b.1–1b.3):
 - the locked model's synthetic test error per angle bin, source–line offset and elevation;
@@ -52,7 +52,7 @@ Plan: `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`, **stage 1b only** (1b.1–
 
 **No training.** Do not start stage 2.
 
-## 4. Stop (stop point 1b)
+## 4. Stop (stop point 1b) — DONE (2026-12-16; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS (the 1b.3 reading, synthetic error and flip rate near 0° and 180°
 against overall, twin raw error per array for original / H / T / HT, S8 and A0 × S1 per variant), push, and stop.
