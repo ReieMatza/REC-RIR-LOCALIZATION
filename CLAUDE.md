@@ -18,10 +18,10 @@ branch on GitHub. Neither the planner nor the author is watching your session. *
      final evaluation file exists.
    - Do **not** start a second copy of a job that is still running.
    - Move the folder of an interrupted run to `_interrupted/` next to it, then rerun it from the start.
-4. Check the hardware: `nvidia-smi`, and that `/storage/reie` is mounted. If the GPUs differ from the last
-   hardware line in STATUS, run a 50-step memory smoke test as in `reports/HANDOFF_WORKER3.md` section 3. Keep
-   the effective batch at 4, using more gradient accumulation if needed. Record the setting and the time per 100
-   steps.
+4. Check the hardware: `nvidia-smi`, and that `/storage/reie` is mounted. Run a 50-step memory smoke test (as
+   in `reports/HANDOFF_WORKER3.md` section 3) **only when the current item trains a model** and the GPUs differ
+   from the last hardware line in STATUS. Keep the effective batch the plan gives, using more gradient
+   accumulation if needed. Record the setting and the time per 100 steps.
 5. Write a STATUS line: "Worker took over: <host, GPUs>; <what is running, done, half-done>; resuming <item>".
    Push it.
 6. Continue `QUEUE.md` from the first unfinished item.
@@ -34,8 +34,11 @@ branch on GitHub. Neither the planner nor the author is watching your session. *
 - **After every finished run or step:**
   - add one STATUS line (newest first) with the key numbers;
   - update the item's report or interim file under `reports/`;
-  - mark the item in `QUEUE.md` ("done", with the commit), then commit and push to `twin-adapt` with
-    `/storage/reie/.tools/gh` as before.
+  - mark the item in `QUEUE.md` ("done", with the commit), then commit and push to `twin-adapt`.
+  - **Pushing:** the GitHub CLI with the stored login is `/storage/reie/.tools/gh`. If `git push` asks for
+    credentials, run `/storage/reie/.tools/gh auth status` and `/storage/reie/.tools/gh auth setup-git`, then
+    push again. Never print or commit the token. If pushing still fails, keep working, commit locally, write it
+    in STATUS, and push when it works.
   - Small text and image files only: no checkpoints, audio or large CSVs.
 - **W&B:** log to project `rec-rir-localization`, in the group named in the plan. Use the key stored on the host;
   never print or commit it. If W&B fails, keep training, log locally, note it in STATUS, and back-fill with
@@ -58,8 +61,18 @@ branch on GitHub. Neither the planner nor the author is watching your session. *
 ## Where things are
 
 - Python: `/storage/reie/.venv_custom_ssh/bin/python`, run from the repo root.
-- Code: `scripts/distill/` (distillation, cross-validation `cv_*`, data-limit `dl_*`), `scripts/round2/`,
-  `scripts/twin_adapt/`.
-- Data: `/storage/reie/data/` (pairs in `twin-adapt-pairs/`). Outputs: `/storage/reie/experiments/`.
+- Code: `scripts/distill/` (distillation `train_distill.py`, cross-validation `cv_*`, data-limit `dl_*`),
+  `scripts/round2/`, `scripts/twin_adapt/` (pair files: `build_pair_files.py`, BUT export: `build_but_all.py`),
+  `scripts/eval_but.py` (the dEchorate/BUT evaluation), `dataset/gen_rir.py` (the corpus generator; the command of
+  the locked corpus is at the end of the file). New code for the current plan: `scripts/id_distill/`.
+- Data: `/storage/reie/data/`:
+  - locked corpus: `rec-rir/rir-uniform-angle-fullroom-edge-y0-band-min03-ow02-w09-miczfree-s2033/`;
+  - dEchorate: raw in `dechorate-raw/`, arrays 0/1 tree in `dechorate-arr01/`;
+  - measured/twin pair files in `twin-adapt-pairs/` (`dechorate-arr01`, `dechorate-arrX` for arrays 2–5,
+    `but-all` for BUT; how they were built: `reports/twin-adapt/phase1.md`);
+  - raw BUT: `/storage/data/but/`.
+  Outputs: `/storage/reie/experiments/`.
+- **Current plan:** `reports/id-distill/EXPERIMENTS_ID_DISTILL.md` (its "Why" section explains where the project
+  stands).
 - Background and earlier plans: `reports/HANDOFF_WORKER3.md` (project summary, hardware notes),
-  `reports/data-limit/`, `reports/distill-cv/`, `reports/round2/EXPERIMENTS_ROUND2.md`.
+  `reports/distill/`, `reports/distill-cv/`, `reports/data-limit/`, `reports/round2/EXPERIMENTS_ROUND2.md`.
