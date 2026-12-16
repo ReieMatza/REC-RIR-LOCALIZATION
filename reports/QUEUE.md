@@ -9,7 +9,7 @@ evaluation (no training).
 Earlier items (six-fold learning curve, R6) are done: see the 2026-12-13T19:32Z SUMMARY in
 `reports/twin-adapt/STATUS.md`.
 
-## 1. In-distribution distillation, stage 1: filter, twin check, zero-shot, data report
+## 1. In-distribution distillation, stage 1: filter, twin check, zero-shot, data report — DONE (2026-12-16, commit 991ed6c)
 
 Plan: `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`, **stage 1 only** (sections 1.1–1.5):
 - the corpus envelope;
@@ -20,7 +20,7 @@ Plan: `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`, **stage 1 only** (sections
 
 **No training.** Do not start stage 2.
 
-## 2. Stop (stop point 1)
+## 2. Stop (stop point 1) — DONE (2026-12-16; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS (ID counts per dataset, distinct ID source and microphone positions
 per room, the locked model's zero-shot numbers on the ID twins and measured RIRs, the twin-check differences),
