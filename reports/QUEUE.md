@@ -73,16 +73,16 @@ The plan now has an "Amendments B" section. In short:
    least 0.15 above the cross-validation, without fewer correct units).
 5. **E2 waits** until after the E1 review.
 
-## 5. Stage 1c: position-shift test and clamped zero-shot (evaluation only)
+## 5. Stage 1c: position-shift test and clamped zero-shot (evaluation only) — DONE (2026-12-17, commit cc666db)
 
 Plan: stage 1c (1c.1, 1c.2) → `reports/id-distill/stage1c.md`. No training. Then continue.
 
-## 6. Stage 3: HT pair files, training filters, data gate, σ
+## 6. Stage 3: HT pair files, training filters, data gate, σ — DONE (2026-12-17, commit cc666db; data gate passed)
 
 Plan: stage 3 → `reports/id-distill/stage3.md`. If the data gate fails: BLOCKED line with the counts, then go to
 item 8.
 
-## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs)
+## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — RUNNING (started 2026-12-17)
 
 Plan: stage 4 (E1) with amendments B1 and B4, evaluation and verdicts as written (including the hypothesis
 criterion) → `reports/id-distill/e1_interim.md` after every fold, then `reports/id-distill/e1.md` with the
