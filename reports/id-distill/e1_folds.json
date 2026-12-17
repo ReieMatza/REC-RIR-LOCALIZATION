@@ -1,0 +1,498 @@
+{
+ "source": "reports/distill-cv/folds.json",
+ "teacher": "locked best.tar on the HT twin, per-RIR median of 20 clips",
+ "threshold_deg": 20.0,
+ "kept_all": {
+  "S0_A0": 50,
+  "S0_A1": 55,
+  "S1_A1": 54,
+  "S2_A0": 48,
+  "S2_A1": 10,
+  "S3_A0": 19,
+  "S3_A1": 44,
+  "S6_A0": 47,
+  "S6_A1": 30,
+  "S7_A0": 44,
+  "S7_A1": 48,
+  "S8_A0": 11,
+  "S8_A1": 8
+ },
+ "dropped_all": {
+  "S0_A0": 5,
+  "S1_A0": 50,
+  "S1_A1": 1,
+  "S2_A0": 1,
+  "S2_A1": 43,
+  "S3_A0": 34,
+  "S3_A1": 2,
+  "S6_A0": 2,
+  "S6_A1": 20,
+  "S8_A0": 19,
+  "S8_A1": 40
+ },
+ "folds": [
+  {
+   "fold": 1,
+   "heldout": [
+    "S0",
+    "S1"
+   ],
+   "train": [
+    "S2",
+    "S3",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "kept": 309,
+   "dropped": 161,
+   "kept_by_source_array": {
+    "S2_A0": 48,
+    "S2_A1": 10,
+    "S3_A0": 19,
+    "S3_A1": 44,
+    "S6_A0": 47,
+    "S6_A1": 30,
+    "S7_A0": 44,
+    "S7_A1": 48,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S2_A0": 1,
+    "S2_A1": 43,
+    "S3_A0": 34,
+    "S3_A1": 2,
+    "S6_A0": 2,
+    "S6_A1": 20,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 246,
+   "cv_kept_by_source_array": {
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S2",
+     "S3",
+     "S6",
+     "S7",
+     "S8"
+    ],
+    "A1": [
+     "S2",
+     "S3",
+     "S6",
+     "S7"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S0_A0": 55,
+    "S0_A1": 55,
+    "S1_A0": 50,
+    "S1_A1": 55
+   },
+   "positions_with_both_heldout": {
+    "A0": 50,
+    "A1": 55
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  },
+  {
+   "fold": 2,
+   "heldout": [
+    "S0",
+    "S2"
+   ],
+   "train": [
+    "S1",
+    "S3",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "kept": 305,
+   "dropped": 168,
+   "kept_by_source_array": {
+    "S1_A1": 54,
+    "S3_A0": 19,
+    "S3_A1": 44,
+    "S6_A0": 47,
+    "S6_A1": 30,
+    "S7_A0": 44,
+    "S7_A1": 48,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S1_A0": 50,
+    "S1_A1": 1,
+    "S3_A0": 34,
+    "S3_A1": 2,
+    "S6_A0": 2,
+    "S6_A1": 20,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 262,
+   "cv_kept_by_source_array": {
+    "S1_A1": 54,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S3",
+     "S6",
+     "S7",
+     "S8"
+    ],
+    "A1": [
+     "S1",
+     "S3",
+     "S6",
+     "S7"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S0_A0": 55,
+    "S0_A1": 55,
+    "S2_A0": 49,
+    "S2_A1": 53
+   },
+   "positions_with_both_heldout": {
+    "A0": 49,
+    "A1": 53
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  },
+  {
+   "fold": 3,
+   "heldout": [
+    "S1",
+    "S2"
+   ],
+   "train": [
+    "S0",
+    "S3",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "kept": 356,
+   "dropped": 122,
+   "kept_by_source_array": {
+    "S0_A0": 50,
+    "S0_A1": 55,
+    "S3_A0": 19,
+    "S3_A1": 44,
+    "S6_A0": 47,
+    "S6_A1": 30,
+    "S7_A0": 44,
+    "S7_A1": 48,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S0_A0": 5,
+    "S3_A0": 34,
+    "S3_A1": 2,
+    "S6_A0": 2,
+    "S6_A1": 20,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 294,
+   "cv_kept_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S3_A0": 25,
+    "S3_A1": 41,
+    "S6_A0": 37,
+    "S6_A1": 43,
+    "S7_A0": 33,
+    "S7_A1": 29
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S0",
+     "S3",
+     "S6",
+     "S7",
+     "S8"
+    ],
+    "A1": [
+     "S0",
+     "S3",
+     "S6",
+     "S7"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S1_A0": 50,
+    "S1_A1": 55,
+    "S2_A0": 49,
+    "S2_A1": 53
+   },
+   "positions_with_both_heldout": {
+    "A0": 44,
+    "A1": 53
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  },
+  {
+   "fold": 4,
+   "heldout": [
+    "S3",
+    "S6"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S7",
+    "S8"
+   ],
+   "kept": 328,
+   "dropped": 159,
+   "kept_by_source_array": {
+    "S0_A0": 50,
+    "S0_A1": 55,
+    "S1_A1": 54,
+    "S2_A0": 48,
+    "S2_A1": 10,
+    "S7_A0": 44,
+    "S7_A1": 48,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S0_A0": 5,
+    "S1_A0": 50,
+    "S1_A1": 1,
+    "S2_A0": 1,
+    "S2_A1": 43,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 240,
+   "cv_kept_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S7_A0": 33,
+    "S7_A1": 29
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S0",
+     "S2",
+     "S7",
+     "S8"
+    ],
+    "A1": [
+     "S0",
+     "S1",
+     "S2",
+     "S7"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S3_A0": 53,
+    "S3_A1": 46,
+    "S6_A0": 49,
+    "S6_A1": 50
+   },
+   "positions_with_both_heldout": {
+    "A0": 47,
+    "A1": 43
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  },
+  {
+   "fold": 5,
+   "heldout": [
+    "S3",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S6",
+    "S8"
+   ],
+   "kept": 313,
+   "dropped": 181,
+   "kept_by_source_array": {
+    "S0_A0": 50,
+    "S0_A1": 55,
+    "S1_A1": 54,
+    "S2_A0": 48,
+    "S2_A1": 10,
+    "S6_A0": 47,
+    "S6_A1": 30,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S0_A0": 5,
+    "S1_A0": 50,
+    "S1_A1": 1,
+    "S2_A0": 1,
+    "S2_A1": 43,
+    "S6_A0": 2,
+    "S6_A1": 20,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 258,
+   "cv_kept_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S6_A0": 37,
+    "S6_A1": 43
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S0",
+     "S2",
+     "S6",
+     "S8"
+    ],
+    "A1": [
+     "S0",
+     "S1",
+     "S2",
+     "S6"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S3_A0": 53,
+    "S3_A1": 46,
+    "S7_A0": 44,
+    "S7_A1": 48
+   },
+   "positions_with_both_heldout": {
+    "A0": 42,
+    "A1": 40
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  },
+  {
+   "fold": 6,
+   "heldout": [
+    "S6",
+    "S7"
+   ],
+   "train": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S8"
+   ],
+   "kept": 299,
+   "dropped": 195,
+   "kept_by_source_array": {
+    "S0_A0": 50,
+    "S0_A1": 55,
+    "S1_A1": 54,
+    "S2_A0": 48,
+    "S2_A1": 10,
+    "S3_A0": 19,
+    "S3_A1": 44,
+    "S8_A0": 11,
+    "S8_A1": 8
+   },
+   "dropped_by_source_array": {
+    "S0_A0": 5,
+    "S1_A0": 50,
+    "S1_A1": 1,
+    "S2_A0": 1,
+    "S2_A1": 43,
+    "S3_A0": 34,
+    "S3_A1": 2,
+    "S8_A0": 19,
+    "S8_A1": 40
+   },
+   "cv_kept": 244,
+   "cv_kept_by_source_array": {
+    "S0_A0": 35,
+    "S0_A1": 51,
+    "S1_A1": 54,
+    "S2_A0": 36,
+    "S2_A1": 2,
+    "S3_A0": 25,
+    "S3_A1": 41
+   },
+   "sources_with_10_pairs": {
+    "A0": [
+     "S0",
+     "S2",
+     "S3",
+     "S8"
+    ],
+    "A1": [
+     "S0",
+     "S1",
+     "S2",
+     "S3"
+    ]
+   },
+   "gate": true,
+   "test_rirs": {
+    "S6_A0": 49,
+    "S6_A1": 50,
+    "S7_A0": 44,
+    "S7_A1": 48
+   },
+   "positions_with_both_heldout": {
+    "A0": 38,
+    "A1": 46
+   },
+   "microphones_with_both_heldout": {
+    "A0": 5,
+    "A1": 5
+   }
+  }
+ ],
+ "data_gate": true
+}

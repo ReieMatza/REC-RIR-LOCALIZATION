@@ -126,6 +126,7 @@ def main():
     ap.add_argument("--kl-groups", nargs="*", default=None, help="groups with L_KL (D-big: G1); default: all")
     ap.add_argument("--sigma", default=str(EXP / "sigma.pt"))
     ap.add_argument("--heldout", nargs="*", default=None, help="distill-cv: held-out sources of the fold (asserted absent)")
+    ap.add_argument("--allow-s8", action="store_true", help="id-distill E1: S8 pairs that pass the filter may be in training")
     ap.add_argument("--extra-info", default=None, help="JSON file merged into run_info.json (distill-cv fold description)")
     a = ap.parse_args()
 
@@ -190,7 +191,8 @@ def main():
     if a.pairs and a.heldout is not None:  # distill-cv fold
         import pandas as pd
         pairs = pd.read_csv(a.pairs)
-        assert not pairs.source.isin(list(a.heldout) + ["S8"]).any(), "held-out source or S8 in the training pairs"
+        banned = list(a.heldout) + ([] if a.allow_s8 else ["S8"])
+        assert not pairs.source.isin(banned).any(), f"one of {banned} in the training pairs"
         info["train_pairs"] = {"n": int(len(pairs)), "file": a.pairs, "heldout": a.heldout,
                                "by_source": pairs.source.value_counts().sort_index().to_dict(),
                                "by_source_array": {f"{s_}_{r_}": int(n_) for (s_, r_), n_ in
