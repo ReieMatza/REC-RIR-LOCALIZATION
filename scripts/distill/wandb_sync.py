@@ -57,6 +57,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--name", required=True)
+    ap.add_argument("--id", default=None, help="W&B run id (default: from --name); a rerun of an interrupted run needs its own id")
     ap.add_argument("--group", required=True)
     ap.add_argument("--step0", required=True, help="results.json of the locked model (step 0)")
     ap.add_argument("--tags", nargs="*", default=[])
@@ -73,7 +74,7 @@ def main():
     total = int(info.get("steps", 0)) if str(info.get("steps", "")).isdigit() else None
     step0_full = "synth_5000" in (read_json(Path(a.step0)) or {}) or "E6_synth_5000" in (read_json(Path(a.step0)) or {})
 
-    run_id = re.sub(r"[^a-zA-Z0-9_-]", "-", a.name)
+    run_id = re.sub(r"[^a-zA-Z0-9_-]", "-", a.id or a.name)
     wb = wandb.init(project=PROJECT_NAME, id=run_id, name=a.name, group=a.group, tags=a.tags, notes=a.notes,
                     config=info, resume="allow", dir=str(run_dir), job_type="train")
     wb.define_metric("train/step")

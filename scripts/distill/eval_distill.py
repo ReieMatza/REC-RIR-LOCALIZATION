@@ -186,6 +186,8 @@ def summary(res) -> dict:
 def git_push(paths, msg):
     lock = open("/storage/reie/experiments/distill/.git.lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
+    slock = open("/storage/reie/experiments/distill/.status.lock", "w")  # no STATUS line may be written during the rebase/autostash
+    fcntl.flock(slock, fcntl.LOCK_EX)
     try:
         env = {"GH_CONFIG_DIR": "/storage/reie/.gh-config"}
         run = lambda *c: subprocess.run(["git", "-C", str(PROJECT), *c], capture_output=True, text=True,  # noqa
@@ -193,14 +195,18 @@ def git_push(paths, msg):
         run("add", *[str(p) for p in paths])
         run("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", "--", *[str(p) for p in paths])
         for i in range(4):
+            p = run("pull", "--rebase", "--autostash", "origin", "twin-adapt")  # before every push: two runs report in parallel
+            if p.returncode:
+                print("pull --rebase failed:", p.stderr[-500:], flush=True)
+                run("rebase", "--abort")
             r = run("push", "origin", "twin-adapt")
             if r.returncode == 0:
                 return True
-            run("pull", "--rebase", "--autostash", "origin", "twin-adapt")
             time.sleep(10 * 2 ** i)
         print("push failed:", r.stderr[-500:], flush=True)
         return False
     finally:
+        fcntl.flock(slock, fcntl.LOCK_UN)
         fcntl.flock(lock, fcntl.LOCK_UN)
 
 

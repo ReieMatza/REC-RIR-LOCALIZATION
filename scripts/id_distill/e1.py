@@ -3,8 +3,9 @@
 
   refs    per fold <EXP>/e1/f<k>/step0/results.json without training: locked model on the measured held-out ID RIRs (stage 1c.2 predictions,
           clamped metadata), locked model on their HT twins (stage 1b predictions; ceiling), training-source constant, synthetic guard
-  queue   12 runs on GPU 0, D and L of fold 1, then fold 2, ...; an interrupted run folder is moved to _interrupted/ and rerun from the start;
-          evaluation (2 500 and 5 000) runs in the background while the next run trains
+  queue   12 single-GPU runs, one at a time per GPU (E1_GPUS, default "0 1"; one thread per GPU takes the next run from one shared list),
+          D and L of fold 1, then fold 2, ...; an interrupted run folder is moved to _interrupted/ and rerun from the start;
+          evaluation (2 500 and 5 000) runs in the background on the same GPU while the next run trains
   tables  reports/id-distill/e1_interim.md, e1/unit_table.csv, e1/verdicts.json
 
 Choices fixed before any result: errors in the verdicts are clip-level means (as the unit table of the cross-validation); "positions" are
@@ -12,12 +13,14 @@ room x microphone positions, as in the cross-validation's order accuracy; the co
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import math
 import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -192,6 +195,7 @@ def report(k, arm):
     rd = E1 / f"f{k}/{arm}"
     for s in (EVERY, STEPS):
         r = evaluate(k, arm, rd / f"ckpt/step{s}.tar", rd / f"evals/step{s}")
+    lock = open(E1 / ".report.lock", "w"); fcntl.flock(lock, fcntl.LOCK_EX)  # two runs report in parallel; released when the process ends
     t, V = tables(); z = res(k, "locked", 0); h = r["heldout"]; cv = t[t.fold == k].set_index("array")
     status_line(f"E1 f{k} {arm} (held out {'+'.join(r['heldout_sources'])}) step {STEPS}: " + "; ".join(
         f"{u} {'correct' if h[u]['unit_correct'] else 'NOT correct'}, order {h[u]['pair_order_acc']:.2f}, r {h[u]['within_mic_r']:+.2f} (CV {cv[f'cv_{arm}_r'][u]:+.2f}, twin {cv.twin_r[u]:+.2f}), raw {h[u]['raw_mae_deg']:.1f} "
@@ -208,38 +212,60 @@ def interrupted(rd):
 def queue():
     from cv_queue import env_for
     from eval_distill import git_push, status_line
-    env, ev, log = env_for(0), None, lambda m: print(time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), m, flush=True)
-    py = lambda code, f: subprocess.Popen([PY, "-c", "import sys; sys.path.insert(0, 'scripts/id_distill'); " + code], cwd=REPO, env=env, stdout=open(f, "a"), stderr=subprocess.STDOUT)  # noqa: E731
-    todo = [(f["fold"], a) for f in folds() for a in ARMS]
-    info = {f["fold"]: f for f in folds()}
-    for attempt in range(2):
-        skipped = []
-        for k, arm in todo:
+    gpus, info, mutex = os.environ.get("E1_GPUS", "0 1").split(), {f["fold"]: f for f in folds()}, threading.Lock()
+    log = lambda m: print(time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), m, flush=True)  # noqa: E731
+    todo, tries = [(f["fold"], a) for f in folds() for a in ARMS], {}
+
+    def train(k, arm, env, gpu):
+        rd = E1 / f"f{k}/{arm}"
+        interrupted(rd); rd.mkdir(parents=True)
+        n = len(list((rd.parent / "_interrupted").glob(f"{arm}-*")))  # a rerun gets its own W&B id; the display name stays e1-f<k>-<arm>
+        f = info[k]
+        (rd / "fold_info.json").write_text(json.dumps({"id_distill": "E1", "fold": k, "heldout_sources": f["heldout"], "train_sources": f["train"], "filtered_train_pairs": f["kept_by_source_array"], "clamped_metadata": "height >= 2.5 m, RT60 >= 0.2 s",
+                                                       "teacher_input": "HT twin", "judged_step": STEPS, "wandb_group": "id-distill", "attempt": n + 1}, indent=1))
+        sync = subprocess.Popen([PY, "scripts/distill/wandb_sync.py", "--run", str(rd), "--name", f"e1-f{k}-{arm}", "--id", f"e1-f{k}-{arm}" + (f"-r{n + 1}" if n else ""), "--group", "id-distill", "--step0", str(E1 / f"f{k}/step0/results.json"), "--follow",
+                                 "--tags", "id-distill", "e1", f"fold-{k}", f"arm-{arm}", "--notes", f"E1 fold {k}, arm {arm}, attempt {n + 1}. Plan: reports/id-distill/EXPERIMENTS_ID_DISTILL.md"], cwd=REPO, env=env, stdout=open(rd / "wandb_sync.log", "a"), stderr=subprocess.STDOUT)
+        log(f"f{k} {arm}: training on GPU {gpu}")
+        with open(rd / "train.log", "a") as lf:
+            c = subprocess.run([PY, "scripts/distill/train_distill.py", "--arm", arm, "--pairs", str(E1 / f"f{k}/pairs_train.csv"), "--heldout", *f["heldout"], "--allow-s8", "--steps", str(STEPS), "--ckpt-every", str(EVERY), "--sigma", str(EXP / "sigma_HT.pt"),
+                                "--extra-info", str(rd / "fold_info.json"), "--out", str(rd), "--device", "cuda:0"], cwd=REPO, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+        if c == 0 and (rd / "DONE").exists():
+            return True
+        sync.terminate(); log(f"f{k} {arm}: training stopped, exit {c}")
+        with mutex:
+            again = tries.get((k, arm), 0) == 0; tries[k, arm] = 1
+            if again:
+                todo.append((k, arm))
+        status_line(f"E1 f{k} {arm}: training BLOCKED (exit {c}, see {rd}/train.log); " + ("rerun at the end." if again else "second failure, left."))
+        git_push([REPO / "reports/twin-adapt/STATUS.md"], f"id-distill E1: f{k} {arm} blocked")
+        return False
+
+    def worker(gpu):
+        env, ev = env_for(gpu), None
+        while True:
+            with mutex:
+                if not todo:
+                    break
+                k, arm = todo.pop(0)
             rd = E1 / f"f{k}/{arm}"
-            if not (rd / "DONE").exists():
-                interrupted(rd); rd.mkdir(parents=True)
-                f = info[k]
-                (rd / "fold_info.json").write_text(json.dumps({"id_distill": "E1", "fold": k, "heldout_sources": f["heldout"], "train_sources": f["train"], "filtered_train_pairs": f["kept_by_source_array"], "clamped_metadata": "height >= 2.5 m, RT60 >= 0.2 s",
-                                                               "teacher_input": "HT twin", "judged_step": STEPS, "wandb_group": "id-distill"}, indent=1))
-                sync = subprocess.Popen([PY, "scripts/distill/wandb_sync.py", "--run", str(rd), "--name", f"e1-f{k}-{arm}", "--group", "id-distill", "--step0", str(E1 / f"f{k}/step0/results.json"), "--follow", "--tags", "id-distill", "e1", f"fold-{k}", f"arm-{arm}",
-                                         "--notes", f"E1 fold {k}, arm {arm}. Plan: reports/id-distill/EXPERIMENTS_ID_DISTILL.md"], cwd=REPO, env=env, stdout=open(rd / "wandb_sync.log", "a"), stderr=subprocess.STDOUT)
-                log(f"f{k} {arm}: training")
-                with open(rd / "train.log", "a") as lf:
-                    c = subprocess.run([PY, "scripts/distill/train_distill.py", "--arm", arm, "--pairs", str(E1 / f"f{k}/pairs_train.csv"), "--heldout", *f["heldout"], "--allow-s8", "--steps", str(STEPS), "--ckpt-every", str(EVERY), "--sigma", str(EXP / "sigma_HT.pt"),
-                                        "--extra-info", str(rd / "fold_info.json"), "--out", str(rd), "--device", "cuda:0"], cwd=REPO, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
-                if c or not (rd / "DONE").exists():
-                    sync.terminate(); skipped.append((k, arm)); log(f"f{k} {arm}: training stopped, exit {c}")
-                    status_line(f"E1 f{k} {arm}: training BLOCKED (exit {c}, see {rd}/train.log); " + ("skipped, rerun at the end." if attempt == 0 else "second failure, left."))
-                    git_push([REPO / "reports/twin-adapt/STATUS.md"], f"id-distill E1: f{k} {arm} blocked"); continue
+            if not (rd / "DONE").exists() and not train(k, arm, env, gpu):
+                continue
             if all(res(k, arm, s) for s in (EVERY, STEPS)):
                 continue
             if ev:
                 ev.wait()
-            ev = py(f"import e1; e1.report({k}, {arm!r})", rd / "eval.log"); log(f"f{k} {arm}: trained, evaluation started")
-        todo = skipped
-    if ev:
-        ev.wait()
-    left = [(k, a) for f in folds() for a in ARMS for k in [f["fold"]] if not res(k, a, STEPS)]
+            ev = subprocess.Popen([PY, "-c", f"import sys; sys.path.insert(0, 'scripts/id_distill'); import e1; e1.report({k}, {arm!r})"], cwd=REPO, env=env, stdout=open(rd / "eval.log", "a"), stderr=subprocess.STDOUT)
+            log(f"f{k} {arm}: trained, evaluation started on GPU {gpu}")
+        if ev:
+            ev.wait()
+        log(f"GPU {gpu}: no runs left")
+
+    ts = [threading.Thread(target=worker, args=(g,)) for g in gpus]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    left = [(f["fold"], a) for f in folds() for a in ARMS if not res(f["fold"], a, STEPS)]
     log(f"chain done; runs without a final evaluation: {left}")
 
 

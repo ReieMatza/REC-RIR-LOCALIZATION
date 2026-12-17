@@ -87,7 +87,7 @@ Plan: stage 1c (1c.1, 1c.2) → `reports/id-distill/stage1c.md`. No training. Th
 Plan: stage 3 → `reports/id-distill/stage3.md`. If the data gate fails: BLOCKED line with the counts, then go to
 item 8.
 
-## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — INTERRUPTED (worker crash, 2026-12-17)
+## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — RUNNING (restarted 2026-12-17 on 2x RTX 6000 Ada)
 
 **State on 2026-12-17 22:40 (Israel time):**
 - Started 18:16Z on one GPU, in the order f1-D, f1-L, f2-D, …; no E1 result reached the branch before the crash.
