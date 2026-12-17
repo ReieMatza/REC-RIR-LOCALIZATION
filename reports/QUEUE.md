@@ -1,11 +1,16 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-16 evening (after stage 1b).
+the commit. Last updated by the planner: 2026-12-17 evening (E1 restart after a crash).
 
-**Hardware note:** whatever GPU you have, follow the CLAUDE.md hardware check. Stages 1, 1b, 1c and 3 need the GPU only
-for evaluation; E1 (item 7) trains. Before E1, do the CLAUDE.md smoke test if the GPU differs from the last
-hardware line, and keep effective batch 4.
+**Hardware note (2026-12-17, 22:40 Israel time):** the previous worker crashed during E1 (item 7). The new host has
+**2× RTX 6000 Ada**.
+- Run **two E1 runs in parallel, one per GPU**. Each run is a single-GPU job with micro-batch 2 × 2-step
+  accumulation = effective batch 4, exactly as the runs already started, so all 12 runs stay comparable. No
+  multi-GPU (DDP) runs.
+- Do the CLAUDE.md smoke test once on the new GPUs (one run's setting, 50 steps).
+- Two runs report in parallel, so always `git pull --rebase` before every push (also in the automatic per-run
+  pushes of `scripts/id_distill/`).
 
 Earlier items (six-fold learning curve, R6) are done: see the 2026-12-13T19:32Z SUMMARY in
 `reports/twin-adapt/STATUS.md`.
@@ -82,7 +87,14 @@ Plan: stage 1c (1c.1, 1c.2) → `reports/id-distill/stage1c.md`. No training. Th
 Plan: stage 3 → `reports/id-distill/stage3.md`. If the data gate fails: BLOCKED line with the counts, then go to
 item 8.
 
-## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — RUNNING (started 2026-12-17)
+## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — INTERRUPTED (worker crash, 2026-12-17)
+
+**State on 2026-12-17 22:40 (Israel time):**
+- Started 18:16Z on one GPU, in the order f1-D, f1-L, f2-D, …; no E1 result reached the branch before the crash.
+- Check the E1 run folders under `/storage/reie/experiments/id-distill/`:
+  - a run is finished only if its step-5000 evaluation exists; keep it and report it;
+  - move every other started run to `_interrupted/` and rerun it from the start.
+- Make sure the watchdog (`scripts/id_distill/e1_watchdog.py`) runs again, for both GPUs.
 
 Plan: stage 4 (E1) with amendments B1 and B4, evaluation and verdicts as written (including the hypothesis
 criterion) → `reports/id-distill/e1_interim.md` after every fold, then `reports/id-distill/e1.md` with the
