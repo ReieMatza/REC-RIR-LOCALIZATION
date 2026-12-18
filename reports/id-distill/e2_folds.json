@@ -1,0 +1,207 @@
+{
+ "teacher": "locked best.tar on the BUT twin (stage 1 zero-shot, per-RIR median of 20 clips, SNR 20 dB, seed 42)",
+ "threshold_deg": 20.0,
+ "but_id": {
+  "VUT_FIT_C236": 16,
+  "VUT_FIT_L207": 9,
+  "VUT_FIT_L212": 10,
+  "VUT_FIT_Q301": 2
+ },
+ "but_dropped_teacher": [
+  "VUT_FIT_C236/M19/S3-1",
+  "VUT_FIT_L207/M09/S2-1",
+  "VUT_FIT_L207/M09/S2-1-T"
+ ],
+ "but_dropped_t6": [
+  "VUT_FIT_C236/M18/S7-1",
+  "VUT_FIT_C236/M19/S2-1",
+  "VUT_FIT_Q301/M14/S1-1-T"
+ ],
+ "folds": [
+  {
+   "fold": "C236",
+   "heldout_room": "VUT_FIT_C236",
+   "test_rirs": 16,
+   "test_positions": 4,
+   "test_sources": [
+    "S1-1",
+    "S2-1",
+    "S3-1",
+    "S5-1",
+    "S6-1",
+    "S7-1"
+   ],
+   "train_pairs": {
+    "dechorate": 468,
+    "VUT_FIT_L207": 7,
+    "VUT_FIT_L212": 10,
+    "VUT_FIT_Q301": 1
+   },
+   "but_dropped_in_training_rooms": [
+    "VUT_FIT_L207/M09/S2-1",
+    "VUT_FIT_L207/M09/S2-1-T",
+    "VUT_FIT_Q301/M14/S1-1-T"
+   ],
+   "metadata_swap": [
+    {
+     "rel": "VUT_FIT_C236/M18/S1-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M29/S2-1-T"
+    },
+    {
+     "rel": "VUT_FIT_C236/M18/S3-1",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M18/S5-1",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M18/S7-1",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_010000/A1_M09/S1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M19/S2-1",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M19/S3-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M29/S2-1-T"
+    },
+    {
+     "rel": "VUT_FIT_C236/M19/S5-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M09/S3-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M22/S3-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M09/S3-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M22/S5-1",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_011110/A0_M03/S2"
+    },
+    {
+     "rel": "VUT_FIT_C236/M22/S6-1",
+     "donor_room": "VUT_FIT_L212",
+     "donor_rir": "VUT_FIT_L212/M19/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M22/S7-1",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_011000/A0_M03/S3"
+    },
+    {
+     "rel": "VUT_FIT_C236/M29/S1-1",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_000000/A0_M01/S2"
+    },
+    {
+     "rel": "VUT_FIT_C236/M29/S2-1",
+     "donor_room": "VUT_FIT_L212",
+     "donor_rir": "VUT_FIT_L212/M11/S1-1-T"
+    },
+    {
+     "rel": "VUT_FIT_C236/M29/S3-1",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_011110/A1_M09/S1"
+    },
+    {
+     "rel": "VUT_FIT_C236/M29/S5-1",
+     "donor_room": "VUT_FIT_L212",
+     "donor_rir": "VUT_FIT_L212/M19/S1-1-T"
+    },
+    {
+     "rel": "VUT_FIT_C236/M29/S7-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M29/S2-1"
+    }
+   ]
+  },
+  {
+   "fold": "L212",
+   "heldout_room": "VUT_FIT_L212",
+   "test_rirs": 10,
+   "test_positions": 4,
+   "test_sources": [
+    "S1-1-T",
+    "S2-1-T",
+    "S4-1",
+    "S5-1"
+   ],
+   "train_pairs": {
+    "dechorate": 468,
+    "VUT_FIT_C236": 13,
+    "VUT_FIT_L207": 7,
+    "VUT_FIT_Q301": 1
+   },
+   "but_dropped_in_training_rooms": [
+    "VUT_FIT_C236/M18/S7-1",
+    "VUT_FIT_C236/M19/S2-1",
+    "VUT_FIT_C236/M19/S3-1",
+    "VUT_FIT_L207/M09/S2-1",
+    "VUT_FIT_L207/M09/S2-1-T",
+    "VUT_FIT_Q301/M14/S1-1-T"
+   ],
+   "metadata_swap": [
+    {
+     "rel": "VUT_FIT_L212/M10/S1-1-T",
+     "donor_room": "VUT_FIT_C236",
+     "donor_rir": "VUT_FIT_C236/M29/S3-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M10/S2-1-T",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M11/S1-1-T",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M11/S2-1-T",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_010000/A1_M09/S1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M14/S1-1-T",
+     "donor_room": "VUT_FIT_Q301",
+     "donor_rir": "VUT_FIT_Q301/M17/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M14/S2-1-T",
+     "donor_room": "VUT_FIT_C236",
+     "donor_rir": "VUT_FIT_C236/M29/S2-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M14/S4-1",
+     "donor_room": "VUT_FIT_C236",
+     "donor_rir": "VUT_FIT_C236/M22/S5-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M19/S1-1-T",
+     "donor_room": "VUT_FIT_C236",
+     "donor_rir": "VUT_FIT_C236/M22/S3-1"
+    },
+    {
+     "rel": "VUT_FIT_L212/M19/S2-1-T",
+     "donor_room": "dEchorate",
+     "donor_rir": "dEchorate_011110/A0_M03/S2"
+    },
+    {
+     "rel": "VUT_FIT_L212/M19/S5-1",
+     "donor_room": "VUT_FIT_L207",
+     "donor_rir": "VUT_FIT_L207/M29/S5-1"
+    }
+   ]
+  }
+ ]
+}
