@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-18 (after E1).
+the commit. Last updated by the planner: 2026-12-18 noon (D-clean added after E2).
 
 **Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
 micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
@@ -132,7 +132,7 @@ Plan: stage 5, with the batch balance of amendment C3.
 - Training filter and BUT pair files as described there.
 - Result: `reports/id-distill/e2.md`, descriptive, no verdict, with the held-out room's zero-shot next to the arms.
 
-## 11. Stop (stop point 4b/E2)
+## 11. Summary of stage 4b and E2 (do NOT stop here)
 
 Write a short summary at the top of STATUS:
 - claims 1 and 2;
@@ -140,5 +140,26 @@ Write a short summary at the top of STATUS:
 - reversals per arm and seed;
 - the median per-unit range of r (run-to-run noise);
 - E2 per fold and arm: ordered correctly, r, raw against the constant and against zero-shot.
+
+Push, and **continue with item 12** (added 2026-12-18 so the GPUs don't idle).
+
+## 12. Stage 6: D-clean (18 runs)
+
+Plan: stage 6 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md` (amendments D).
+- Train only up to the trunk, with only the trunk loss (λ fixed from the E1 logs).
+- Seeds 2024, 2025, 2026 × six folds; otherwise as E1.
+- First `dclean_preflight.md` (λ, smoke test, gradient check) and the claim rules in code, pushed before any
+  result.
+- `dclean_interim.md` after every run, then `reports/id-distill/dclean.md` with claims C1–C3 at the top.
+- If the free GPU would otherwise idle while E2 finishes, it may start the D-clean pre-flight and runs, once the
+  pre-flight and the rules are pushed.
+
+## 13. Stop (stop point D-clean)
+
+Write a short summary at the top of STATUS:
+- claims C1–C3;
+- λ;
+- per-seed mean r, units correct and reversals for D-clean and D;
+- the held-out cleaning gap (L_trunk, L_emb, L_KL) for zero-shot, D and D-clean.
 
 Push and stop.

@@ -69,6 +69,16 @@ Changes:
   2024 does not count toward any verdict of 4b. See stage 4b.
 - **C3. E2** (exploratory) runs after stage 4b, with the batch-balancing change in stage 5.
 
+## Amendments D, 2026-12-18 noon (agreed with the author; written while stage 4b runs)
+
+- **D1. New stage 6, D-clean:** distillation as a pure "cleaning" front end.
+  - The student is trained **only up to the trunk**, with **only the trunk loss** (no L_KL, no L_emb).
+  - The localization embedding layers, the heads and all FiLM generators are frozen.
+- **D2. D-clean runs right after E2**, with the training seeds 2024, 2025 and 2026, and is compared with arm D of
+  the same seeds (E1 and stage 4b).
+- **D3. Its claims are fixed now,** before any stage 4b or D-clean result, so all three seeds count.
+- **D4. The old stage 6** (learning curve) becomes **stage 7**, still only on the author's go-ahead.
+
 ## Why
 
 In earlier runs the student learned from pairs the teacher was not built for:
@@ -473,7 +483,97 @@ Otherwise "neither better" (or "L better" by the same rule).
 
 **Partial:** some but not all criteria of an arm met. Report which.
 
-## Stage 6: learning curve (only on the author's go-ahead)
+## Stage 6: D-clean, distillation as a cleaning front end (amendments D1–D3)
+
+**Idea.** D gets the teacher's *answer* per recording (L_KL), which lets it memorise positions. D-clean is never
+shown an answer. It only has to make its trunk output on the measured clip match the teacher's trunk output on the
+twin. The frozen rest of the network then turns that into an angle and distance, as it does for simulated input.
+
+### What trains
+
+- **Trainable:** everything **up to and including the last CTF trunk layer** (`ctf_layers[-1]`), plus the
+  modules that only feed the synthetic reconstruction losses, **exactly as trainable in D** (decoders and
+  branches).
+- **Frozen (new compared with D):** every module between the trunk output and `angle_fc1` on the localization
+  path. That is `embedding_1dconv.*` (attention pooling, convolutions, BatchNorm), `film_conditioner.*` and any
+  other module there.
+- **Frozen as in D:** the heads (`angle_fc*`, `radius_head`, `film_angle_*`, `film_radius`) and all FiLM
+  generators. `embedding_1dconv.bn1` stays in eval mode.
+- **Check:** the script asserts that no parameter downstream of `ctf_layers[-1]` on the localization path is
+  trainable. Report the trainable and frozen parameter counts next to D's, and the list of newly frozen tensors.
+
+### Losses
+
+- **Real clip:** **λ · L_trunk** only, with the E1 definition: mean over (frequency, frame, channel) of
+  |H_student − H_teacher| / σ_channel, where H is the output of `ctf_layers[-1]`, the teacher (locked model) hears
+  the HT twin, the student the measured clip, and σ comes from `sigma_HT.pt`.
+- **Synthetic clip (50 % replay):** unchanged, the original losses with weights 1.
+- **Monitored only, not trained:** L_KL (τ = 2, angle + distance) and L_emb, logged every 100 steps on the
+  training pairs, so we see whether trunk matching carries over to the answer.
+
+### λ (fixed before the first D-clean run, from E1 logs only)
+
+In D the real clip's pull is L_KL + L_emb + L_trunk. With only L_trunk at weight 1, D-clean's real data would pull
+weaker. So λ is set to keep the starting real-loss magnitude of D:
+- From the **E1 arm-D runs (seed 2024, all six folds)**, take the logged `real_kl`, `real_emb` and `real_trunk`
+  over **steps 0–500**.
+- **ratio** = mean(real_kl + real_emb + real_trunk) / mean(real_trunk), pooled over the six folds.
+- **λ** = the value in {1, 2, 4, 8} nearest to the ratio on a log scale (1 if the ratio is below 1.41).
+- Write λ, the ratio and the per-fold numbers into `reports/id-distill/dclean_preflight.md`, and push them
+  **before** the first D-clean run.
+- If the E1 logs don't hold these terms, use the first 500 steps of a 500-step D run of fold 1, seed 2024, and
+  say so.
+
+### Pre-flight (no result yet)
+
+- 50-step smoke test of fold 1, seed 2024.
+  - At step 0 the student equals the teacher: report L_trunk on 20 training pairs. It is the measured-vs-twin gap
+    and must be > 0. Report the same on 20 twin-vs-twin pairs, which must be ≈ 0.
+  - Confirm that the gradient reaches the encoder and is zero for every frozen tensor.
+- Commit the claim rules below in code, then push, before the first result.
+
+### Runs
+
+- Six folds of E1 × training seeds **2024, 2025, 2026** = **18 runs**.
+- Everything else exactly as E1: filtered HT pairs, clamped metadata, 5 000 steps, AdamW lr 1e-4 cosine to 1e-6,
+  effective batch 4, replay, checkpoints at 2 500 (monitoring) and 5 000 (judged).
+- W&B group `id-distill`, runs `dclean-f<k>-s<seed>`. Outputs under `/storage/reie/experiments/id-distill/dclean/`.
+- Order: seed 2024 for all folds, then 2025, then 2026. Two single-GPU runs in parallel.
+- Update `reports/id-distill/dclean_interim.md` after every run.
+
+### Evaluation
+
+As in E1, on the same held-out measured ID RIRs (clamped metadata, 20 clips per RIR, SNR 20 dB, seed 42), steps
+2 500 and 5 000. In addition, the **held-out cleaning gap** on the same test RIRs: L_trunk, L_emb and L_KL between
+the model on the measured clip and the locked model on its HT twin. This is computed for zero-shot, D (each seed)
+and D-clean (each seed), and directly measures whether the cleaning carries over to unseen sources.
+
+### Claims (fixed in advance; all three seeds; judged step 5 000; compared with arm D of the same seeds)
+
+Seed-mean r is the mean of a unit's within-microphone r over seeds 2024–2026. A reversal is a (unit, seed) run
+with r ≤ −0.5; each arm has 36 runs.
+
+- **Claim C1 — D-clean better than D:** D-clean's seed-mean r is higher in **at least 9 of 12 units**, and the
+  mean over units of (D-clean − D) seed-mean r is **≥ 0.2**. "D better" is the mirror rule. Otherwise **"neither
+  better"**.
+- **Claim C2 — D-clean not worse than D:** the mean over units of (D-clean − D) seed-mean r is **≥ −0.05**, **and**
+  D-clean's units correct, summed over the three seeds (out of 36), are at least D's minus 2. Otherwise **"worse"**.
+- **Claim C3 — D-clean reverses less than D:** D-clean has **at most half** of D's reversals, D has **at least 4**,
+  and D-clean has fewer than D in at least 2 of the 3 seeds. If D has fewer than 4 reversals: **"not testable"**.
+  Otherwise **"not shown"**.
+
+### Also reported (descriptive)
+
+- Per seed, D-clean's E1 framework criteria: units correct, mean r, raw error below the constant, fidelity,
+  guard.
+- Per unit: r for each seed, for D and D-clean.
+- Pooled over the three seeds: raw error, edge fraction, mean r, units correct, reversals, memorisation (raw on
+  training pairs) and the held-out cleaning gap, for D-clean, D and L. Next to these, the zero-shot, the twin
+  ceiling and the training-source constant.
+
+Write `reports/id-distill/dclean.md` with C1–C3 at the top.
+
+## Stage 7: learning curve (only on the author's go-ahead)
 
 Only if E1 or E2 is positive. Number of training rooms or source positions against held-out performance. The
 planner writes the details then.
