@@ -48,19 +48,23 @@ from common import (EXP, LOCKED, PROJECT, TRAIN_NOISE, TRAIN_SOURCES, TRAIN_SPEE
                     build_model, collate, features, load_state, locked_cfg, pair_table, transform)
 
 HEAD_PREFIXES = ("angle_fc", "radius_head.", "film_angle_1.", "film_angle_2.", "film_radius.")
+# D-clean (id-distill stage 6): also frozen, everything after ctf_layers[-1] on the localization path
+CLEAN_PREFIXES = ("weight_layer.", "embedding_1dconv.", "film_conditioner.")
 TAU = 2.0
 
 
 def set_trainable(model, arm: str):
     names_train, names_frozen = [], []
     for n, p in model.named_parameters():
-        frozen = n.startswith(HEAD_PREFIXES)
-        if "film" in n.lower() and arm in ("D", "L"):
+        frozen = n.startswith(HEAD_PREFIXES) or (arm == "Dclean" and n.startswith(CLEAN_PREFIXES))
+        if "film" in n.lower() and arm in ("D", "L", "Dclean"):
             frozen = True
         p.requires_grad = not frozen
         (names_frozen if frozen else names_train).append(n)
     # every module of the heads and their FiLM must be frozen
     assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith(HEAD_PREFIXES))
+    if arm == "Dclean":  # nothing downstream of ctf_layers[-1] on the localization path may train
+        assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith(HEAD_PREFIXES + CLEAN_PREFIXES) or "film" in n.lower())
     return names_train, names_frozen
 
 
@@ -111,7 +115,7 @@ def kl_term(lt, ls):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm", "DL"])
+    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm", "DL", "Dclean"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--steps", type=int, default=20000)
@@ -127,6 +131,7 @@ def main():
     ap.add_argument("--sigma", default=str(EXP / "sigma.pt"))
     ap.add_argument("--heldout", nargs="*", default=None, help="distill-cv: held-out sources of the fold (asserted absent)")
     ap.add_argument("--allow-s8", action="store_true", help="id-distill E1: S8 pairs that pass the filter may be in training")
+    ap.add_argument("--lambda-trunk", type=float, default=1.0, help="id-distill D-clean: weight of L_trunk (the only real-clip loss)")
     ap.add_argument("--extra-info", default=None, help="JSON file merged into run_info.json (distill-cv fold description)")
     a = ap.parse_args()
 
@@ -163,7 +168,7 @@ def main():
         ["embedding_1dconv.bn1"], "unexpected BatchNorm layers"
     s_taps = Taps(student)
     teacher = t_taps = sig_d = sig_c = None
-    if a.arm in ("D", "Dfilm", "DL"):
+    if a.arm in ("D", "Dfilm", "DL", "Dclean"):
         teacher = build_model(False)
         load_state(teacher, LOCKED)
         teacher = teacher.to(dev).eval()
@@ -186,7 +191,7 @@ def main():
             "bn_eval": ["embedding_1dconv.bn1"], "steps": a.steps, "accum": a.accum, "micro_batch": 2,
             "lr": a.lr, "seed": a.seed, "teacher": str(LOCKED) if teacher is not None else None,
             "train_pairs": None, "clip_grad_norm_value": clip, "loss_weights_synthetic": w, "tau": TAU,
-            "cmd": " ".join(sys.argv)}
+            "cmd": " ".join(sys.argv), "lambda_trunk": a.lambda_trunk if a.arm == "Dclean" else None}
 
     if a.pairs and a.heldout is not None:  # distill-cv fold
         import pandas as pd
@@ -284,7 +289,13 @@ def main():
                 terms["real_emb"] = (((z_s - z_t) / sig_d) ** 2).mean()
                 terms["real_trunk"] = ((H_s - H_t).abs() / sig_c).mean()
                 real = terms["real_emb"] + terms["real_trunk"]
-                if use_kl:
+                if a.arm == "Dclean":  # only lambda * L_trunk trains; L_emb and L_KL are monitored
+                    real = a.lambda_trunk * terms["real_trunk"]
+                    terms["real_emb"] = terms["real_emb"].detach()
+                    terms["mon_kl_angle"] = kl_term(lta_t, la[1:]).detach()
+                    terms["mon_kl_radius"] = kl_term(ltr_t, lr_[1:]).detach()
+                    terms["mon_kl"] = terms["mon_kl_angle"] + terms["mon_kl_radius"]
+                elif use_kl:
                     terms["real_kl_angle"] = kl_term(lta_t, la[1:])
                     terms["real_kl_radius"] = kl_term(ltr_t, lr_[1:])
                     terms["real_kl"] = terms["real_kl_angle"] + terms["real_kl_radius"]

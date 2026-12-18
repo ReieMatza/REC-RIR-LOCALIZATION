@@ -196,9 +196,16 @@ def git_push(paths, msg):
         run("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", "--", *[str(p) for p in paths])
         for i in range(4):
             p = run("pull", "--rebase", "--autostash", "origin", "twin-adapt")  # before every push: two runs report in parallel
-            if p.returncode:
-                print("pull --rebase failed:", p.stderr[-500:], flush=True)
-                run("rebase", "--abort")
+            while p.returncode:  # a clash of two new top lines in STATUS.md is resolved by keeping both; anything else aborts
+                u = run("diff", "--name-only", "--diff-filter=U").stdout.split()
+                if u != ["reports/twin-adapt/STATUS.md"]:
+                    print("pull --rebase failed:", p.stderr[-500:], u, flush=True)
+                    run("rebase", "--abort")
+                    break
+                f = PROJECT / u[0]
+                f.write_text("\n".join(l for l in f.read_text().split("\n") if not l.startswith(("<<<<<<< ", "=======", ">>>>>>> "))))
+                run("add", u[0])
+                p = subprocess.run(["git", "-C", str(PROJECT), "-c", "core.editor=true", "rebase", "--continue"], capture_output=True, text=True, env={**__import__("os").environ, **env, "GIT_EDITOR": "true"})
             r = run("push", "origin", "twin-adapt")
             if r.returncode == 0:
                 return True
