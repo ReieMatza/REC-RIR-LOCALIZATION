@@ -1,4 +1,39 @@
 {
+ "D": {
+  "framework": "PARTIAL",
+  "criteria": {
+   "units correct >= 75 %": {
+    "met": true,
+    "value": "9/12"
+   },
+   "mean within-mic r >= 0.5": {
+    "met": false,
+    "value": "+0.451"
+   },
+   "raw below the training-source constant in >= 75 %": {
+    "met": true,
+    "value": "9/12"
+   },
+   "fidelity in >= 75 % of counted units (>= 6)": {
+    "met": false,
+    "value": "0/10"
+   },
+   "synthetic guard <= locked + 2 deg (every fold)": {
+    "met": true,
+    "value": "18.86-19.62, limit 21.26"
+   }
+  },
+  "hypothesis": {
+   "supported": false,
+   "mean_r": 0.4510070877756535,
+   "cv_mean_r": 0.3564155790386819,
+   "gain": 0.0945915087369716,
+   "units_correct": 9,
+   "cv_units_correct": 8,
+   "units_higher": 6,
+   "units_lower": 6
+  }
+ },
  "L": {
   "framework": "PARTIAL",
   "criteria": {
@@ -33,5 +68,12 @@
    "units_higher": 2,
    "units_lower": 10
   }
+ },
+ "hypothesis": "NOT SUPPORTED",
+ "D_vs_L": {
+  "verdict": "NEITHER BETTER",
+  "units_D_higher": 5,
+  "units_L_higher": 7,
+  "mean_difference": 0.34806364245770754
  }
 }
