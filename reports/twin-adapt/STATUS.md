@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-18T06:31Z E1 f5 L (held out S3+S7) step 5000: A0 correct, order 0.83, r +0.81 (CV +0.95, twin +0.89), raw 31.1 (constant 33.6, twin 18.1); A1 NOT correct, order 0.35, r -0.54 (CV -0.43, twin +0.98), raw 28.3 (constant 42.1, twin 7.7); memo raw 3.5; synthetic guard 17.85 (locked 19.26).
 - 2026-12-18T04:48Z E1 f4 L (held out S3+S6) step 5000: A0 correct, order 0.94, r +0.86 (CV +0.81, twin +0.82), raw 18.3 (constant 34.6, twin 18.4); A1 NOT correct, order 0.09, r -0.86 (CV -0.85, twin +0.73), raw 40.2 (constant 44.8, twin 17.6); memo raw 3.2; synthetic guard 18.06 (locked 19.26).
 - 2026-12-18T04:47Z E1 f4 D (held out S3+S6) step 5000: A0 correct, order 0.77, r +0.58 (CV +0.54, twin +0.82), raw 22.6 (constant 34.6, twin 18.4); A1 NOT correct, order 0.28, r -0.05 (CV -0.52, twin +0.73), raw 46.9 (constant 44.8, twin 17.6); memo raw 11.7; synthetic guard 19.41 (locked 19.26).
 - 2026-12-18T03:03Z E1 f3 D (held out S1+S2) step 5000: A0 correct, order 0.98, r +0.71 (CV +0.61, twin -0.99), raw 19.5 (constant 55.3, twin 56.1); A1 correct, order 0.72, r +0.73 (CV +0.95, twin +0.97), raw 56.6 (constant 74.5, twin 17.9); memo raw 13.1; synthetic guard 19.19 (locked 19.26).
