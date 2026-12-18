@@ -1,16 +1,11 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-17 evening (E1 restart after a crash).
+the commit. Last updated by the planner: 2026-12-18 (after E1).
 
-**Hardware note (2026-12-17, 22:40 Israel time):** the previous worker crashed during E1 (item 7). The new host has
-**2× RTX 6000 Ada**.
-- Run **two E1 runs in parallel, one per GPU**. Each run is a single-GPU job with micro-batch 2 × 2-step
-  accumulation = effective batch 4, exactly as the runs already started, so all 12 runs stay comparable. No
-  multi-GPU (DDP) runs.
-- Do the CLAUDE.md smoke test once on the new GPUs (one run's setting, 50 steps).
-- Two runs report in parallel, so always `git pull --rebase` before every push (also in the automatic per-run
-  pushes of `scripts/id_distill/`).
+**Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
+micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
+before every push. If the GPUs change, follow the CLAUDE.md hardware check.
 
 Earlier items (six-fold learning curve, R6) are done: see the 2026-12-13T19:32Z SUMMARY in
 `reports/twin-adapt/STATUS.md`.
@@ -110,3 +105,40 @@ Write a short summary at the top of STATUS:
   to the cross-validation.
 
 Push and stop. E2 waits for the review.
+
+## Decisions on E1 (planner and author, 2026-12-18)
+
+The plan now has an "Amendments C" section. E1's verdicts stand as written:
+- hypothesis not supported;
+- D and L partial;
+- D against L "neither better".
+
+Two observations need more runs before they can be claimed: L reverses held-out pairs more often than D, and single
+runs are noisy. So E1 is repeated with two more training seeds, with two claims fixed in advance and judged on the
+new seeds only. Then E2 runs, as an exploratory test.
+
+## 9. Stage 4b: E1 seed replicates (24 runs)
+
+Plan: stage 4b of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
+- Seeds 2025, then 2026; arms D and L; six folds; everything else as in E1.
+- `e1_seeds_interim.md` after every run, then `reports/id-distill/e1_seeds.md` with claim 1 (D better than L) and
+  claim 2 (D reverses less) at the top, judged on the new seeds only.
+- Put the claim rules in code and push them before the first result, as in E1.
+
+## 10. Stage 5: E2, new rooms (exploratory, 4 runs)
+
+Plan: stage 5, with the batch balance of amendment C3.
+- Folds C236 and L212, arms D and L, seed 2024.
+- Training filter and BUT pair files as described there.
+- Result: `reports/id-distill/e2.md`, descriptive, no verdict, with the held-out room's zero-shot next to the arms.
+
+## 11. Stop (stop point 4b/E2)
+
+Write a short summary at the top of STATUS:
+- claims 1 and 2;
+- per-seed mean r and units correct for D and L (seeds 2024, 2025, 2026);
+- reversals per arm and seed;
+- the median per-unit range of r (run-to-run noise);
+- E2 per fold and arm: ordered correctly, r, raw against the constant and against zero-shot.
+
+Push and stop.

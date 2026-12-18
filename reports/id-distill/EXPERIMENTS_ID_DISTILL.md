@@ -51,6 +51,24 @@ Changes:
   compares directly with it. E1 adds a fixed **hypothesis criterion** (see Verdicts).
 - **B5. Order:** stage 1c → stage 3 → E1 → stop. E2 (exploratory) only after review.
 
+## Amendments C, 2026-12-18, after E1 (agreed with the author)
+
+E1 (`e1.md`, commit 0128a63) gave these verdicts:
+- teacher-noise hypothesis not supported;
+- D partial, L partial;
+- D against L "neither better" (D's r higher in 5 of 12 units, mean difference +0.35).
+
+Two observations need more runs before they can be claimed:
+- **L reverses held-out pairs much more often.** Units with r ≤ −0.5: L 5 of 12, D 1 of 12.
+- **Single runs are noisy.** Per-unit r of L changed by up to 1.45 between the cross-validation and E1.
+
+Changes:
+- **C1. New stage 4b:** E1 repeated with two more training seeds (2025, 2026), arms D and L, all six folds.
+  Everything else is identical to E1.
+- **C2. Two fixed claims, judged on the new seeds only.** The reversal claim was suggested by seed 2024, so seed
+  2024 does not count toward any verdict of 4b. See stage 4b.
+- **C3. E2** (exploratory) runs after stage 4b, with the batch-balancing change in stage 5.
+
 ## Why
 
 In earlier runs the student learned from pairs the teacher was not built for:
@@ -336,18 +354,70 @@ Write `reports/id-distill/stage3.md` and a STATUS line. If the gate passes, **co
   - D: L_KL (τ = 2) + L_emb + L_trunk on all real pairs. L: the original localization losses with the true labels.
 - **Units.** Fold × array, for each array with at least 3 microphone positions where both held-out sources are ID.
 
+## Stage 4b: E1 seed replicates (amendments C1, C2)
+
+- **Runs.** E1 exactly as run (same folds, filtered HT pairs, σ, clamped metadata, steps, schedule, replay,
+  frozen parts, evaluation clips: seed 42 on the test side), with the training seed `--seed 2025` and
+  `--seed 2026`.
+  - 2 seeds × 6 folds × 2 arms = **24 runs**.
+  - Two single-GPU runs in parallel, effective batch 4.
+  - W&B group `id-distill`, runs `e1s-f<k>-<arm>-s<seed>`.
+  - Outputs under `/storage/reie/experiments/id-distill/e1-seeds/`.
+- **Order.** Seed 2025 for all folds (D and L), then seed 2026. Update `reports/id-distill/e1_seeds_interim.md`
+  after every run.
+- **Per run:** the same unit table as E1 (step 2 500 for monitoring, step 5 000 judged).
+
+### Definitions (per unit, judged step 5 000)
+
+- **Seed-mean r:** the mean of the unit's within-microphone r over the **two new seeds**.
+- **Reversal:** a (unit, seed) run with within-microphone r ≤ −0.5. Each arm has 24 runs (12 units × 2 new
+  seeds).
+
+### Claims (fixed in advance; new seeds only)
+
+**Claim 1 — D better than L** (the plan's rule, on seed-means). Both of these hold:
+- D's seed-mean r is higher than L's in **at least 9 of 12 units**;
+- the mean over units of (D − L) seed-mean r is **≥ 0.2**.
+
+"L better" is the mirror rule. Otherwise **"neither better"**.
+
+**Claim 2 — D reverses less than L.** All three of these hold:
+- D has **at most half** as many reversals as L (out of 24 runs each);
+- L has **at least 4** reversals;
+- D has **fewer reversals than L in each of the two new seeds separately**.
+
+Otherwise **"not shown"**. The mirror rule ("L reverses less") is reported the same way.
+
+### Also reported (descriptive, no verdict)
+
+- **Per seed** (2024, 2025, 2026), for each arm, the E1 framework criteria: units correct, mean r, raw error
+  below the constant, fidelity, guard.
+- **Per unit** and arm: r in each of the three seeds, its mean and range (max − min). Also the median range over
+  units, as the run-to-run noise.
+- **Pooled over all three seeds,** per arm: raw error, edge fraction, mean r, units correct (out of 36), reversals
+  (out of 36). Next to these, the zero-shot, the twin ceiling and the training-source constant.
+
+Write `reports/id-distill/e1_seeds.md` with the two claims at the top.
+
 ## Stage 5: E2, new rooms (dEchorate ID + BUT ID), exploratory
 
 - **Exploratory:** reported without a verdict (amendment 5).
-- **Released only after the E1 review (amendment B5).** Teacher = locked model; teacher input = the BUT twins
+- **Released after the E1 review; runs after stage 4b (amendments B5, C3).** Teacher = locked model; teacher input = the BUT twins
   (already in range); clamping as in B1 if any value is out of range.
 - **Folds.** **C236** and **L212** held out in turn (the BUT rooms with at least 3 ID microphone positions and at
   least 2 ID source positions). There is no dEchorate fold.
-- **Training per fold.** All ID pairs of the other rooms, after the training filter. The real half of every batch
-  is drawn **equally from each training room**, with dEchorate counting as one room (sampling with replacement
-  inside a room).
-- Arms, steps, replay and frozen parts as in E1.
+- **Training per fold.** All ID pairs of the other rooms, after the training filter.
+  - The training filter is the same as in E1: drop a pair if the locked model's per-RIR median error on its twin
+    is above 20°, and drop the 3 BUT pairs of `stage1/tables.md` T6.
+  - BUT pair files: build them like the dEchorate HT pairs (anchor at the direct-sound sample; clamping only if a
+    value is out of range).
+- **Batch balance (amendment C3, replaces "equally from each room").** The BUT rooms have only 2–16 pairs. So the
+  real half of every batch is drawn **50 % from the dEchorate pairs and 50 % from the fold's BUT training pairs**,
+  uniform over pairs within each part.
+- Arms, steps, replay, σ (`sigma_HT.pt`), frozen parts and training seed (2024) as in E1.
 - **Units.** One per fold (the held-out room).
+- **Extra reference.** The locked model zero-shot on the held-out room's measured RIRs. This room type is where
+  zero-shot already works (stage 1: L212 r 0.93), so report whether adaptation keeps or loses that.
 
 ## Evaluation (every run, at 2 500 and 5 000)
 
