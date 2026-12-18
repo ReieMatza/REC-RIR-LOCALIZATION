@@ -1,1 +1,37 @@
-{}
+{
+ "L": {
+  "framework": "PARTIAL",
+  "criteria": {
+   "units correct >= 75 %": {
+    "met": false,
+    "value": "6/12"
+   },
+   "mean within-mic r >= 0.5": {
+    "met": false,
+    "value": "+0.103"
+   },
+   "raw below the training-source constant in >= 75 %": {
+    "met": false,
+    "value": "7/12"
+   },
+   "fidelity in >= 75 % of counted units (>= 6)": {
+    "met": false,
+    "value": "2/10"
+   },
+   "synthetic guard <= locked + 2 deg (every fold)": {
+    "met": true,
+    "value": "17.85-18.99, limit 21.26"
+   }
+  },
+  "hypothesis": {
+   "supported": false,
+   "mean_r": 0.10294344531794596,
+   "cv_mean_r": 0.3557371835582601,
+   "gain": -0.25279373824031415,
+   "units_correct": 6,
+   "cv_units_correct": 9,
+   "units_higher": 2,
+   "units_lower": 10
+  }
+ }
+}
