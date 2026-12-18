@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-18T17:59Z E1 seeds f4 D seed 2025 (held out S3+S6) step 5000: A0 correct, r +0.59 (seed 2024 +0.58), raw 22.7 (constant 34.6); A1 NOT correct, r -0.21 (seed 2024 -0.05), raw 48.4 (constant 44.8); memo raw 12.1; synthetic guard 18.50.
 - 2026-12-18T17:50Z E1 seeds f4 L seed 2025 (held out S3+S6) step 5000: A0 correct, r +0.76 (seed 2024 +0.86), raw 18.9 (constant 34.6); A1 NOT correct, r -0.85 (seed 2024 -0.86), raw 39.2 (constant 44.8); memo raw 3.6; synthetic guard 17.69.
 - 2026-12-18T16:07Z E1 seeds f3 D seed 2025 (held out S1+S2) step 5000: A0 correct, r +0.70 (seed 2024 +0.71), raw 20.7 (constant 55.3); A1 correct, r +0.83 (seed 2024 +0.73), raw 51.0 (constant 74.5); memo raw 14.2; synthetic guard 18.55.
 - 2026-12-18T16:07Z E1 seeds f3 L seed 2025 (held out S1+S2) step 5000: A0 correct, r +0.91 (seed 2024 +0.89), raw 16.1 (constant 55.3); A1 correct, r +0.98 (seed 2024 +0.97), raw 33.7 (constant 74.5); memo raw 3.8; synthetic guard 17.77.
