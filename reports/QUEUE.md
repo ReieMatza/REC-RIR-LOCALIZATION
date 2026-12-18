@@ -87,7 +87,7 @@ Plan: stage 1c (1c.1, 1c.2) → `reports/id-distill/stage1c.md`. No training. Th
 Plan: stage 3 → `reports/id-distill/stage3.md`. If the data gate fails: BLOCKED line with the counts, then go to
 item 8.
 
-## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — RUNNING (restarted 2026-12-17 on 2x RTX 6000 Ada)
+## 7. E1: new sources in known rooms, arms D and L, 6 folds (12 runs) — DONE (2026-12-18, commit 0128a63; restarted 2026-12-17 on 2x RTX 6000 Ada)
 
 **State on 2026-12-17 22:40 (Israel time):**
 - Started 18:16Z on one GPU, in the order f1-D, f1-L, f2-D, …; no E1 result reached the branch before the crash.
@@ -100,7 +100,7 @@ Plan: stage 4 (E1) with amendments B1 and B4, evaluation and verdicts as written
 criterion) → `reports/id-distill/e1_interim.md` after every fold, then `reports/id-distill/e1.md` with the
 verdict lines at the top. W&B group `id-distill`.
 
-## 8. Stop (stop point E1)
+## 8. Stop (stop point E1) — DONE (2026-12-18; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS:
 - the stage 1c readings per failing cell;
