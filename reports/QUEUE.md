@@ -117,7 +117,7 @@ Two observations need more runs before they can be claimed: L reverses held-out 
 runs are noisy. So E1 is repeated with two more training seeds, with two claims fixed in advance and judged on the
 new seeds only. Then E2 runs, as an exploratory test.
 
-## 9. Stage 4b: E1 seed replicates (24 runs)
+## 9. Stage 4b: E1 seed replicates (24 runs) — RUNNING (started 2026-12-18, claim code commit b94b26f)
 
 Plan: stage 4b of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
 - Seeds 2025, then 2026; arms D and L; six folds; everything else as in E1.
