@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-19T21:41Z D-clean f3 seed 2025 (held out S1+S2, lambda 8) step 5000: A0 correct, r +0.38 (D same seed +0.70), raw 54.0; A1 correct, r +0.47 (D same seed +0.83), raw 56.9; held-out gap L_trunk/L_emb/L_KL 0.472/3.836/4.480 (D 0.525/0.913/1.871, zero-shot 0.624/10.190/8.892); memo raw 48.1; synthetic guard 18.50.
 - 2026-12-19T19:44Z D-clean f2 seed 2025 (held out S0+S2, lambda 8) step 5000: A0 correct, r +0.76 (D same seed +0.94), raw 49.4; A1 correct, r +0.61 (D same seed -0.69), raw 53.7; held-out gap L_trunk/L_emb/L_KL 0.465/3.619/3.522 (D 0.513/0.834/1.752, zero-shot 0.604/9.265/7.760); memo raw 45.4; synthetic guard 18.76.
 - 2026-12-19T19:39Z D-clean f1 seed 2025 (held out S0+S1, lambda 8) step 5000: A0 correct, r +0.58 (D same seed +0.75), raw 57.6; A1 correct, r +0.78 (D same seed +0.85), raw 53.7; held-out gap L_trunk/L_emb/L_KL 0.432/3.556/2.712 (D 0.478/1.199/2.030, zero-shot 0.552/8.489/5.386); memo raw 46.0; synthetic guard 18.29.
 - 2026-12-19T17:38Z D-clean f6 seed 2024 (held out S6+S7, lambda 8) step 5000: A0 correct, r +0.32 (D same seed +0.43), raw 35.0; A1 NOT correct, r -0.01 (D same seed -0.06), raw 38.8; held-out gap L_trunk/L_emb/L_KL 0.496/2.986/2.913 (D 0.553/0.898/2.110, zero-shot 0.657/6.051/3.829); memo raw 48.8; synthetic guard 19.09.
