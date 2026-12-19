@@ -125,14 +125,14 @@ Plan: stage 4b of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
   claim 2 (D reverses less) at the top, judged on the new seeds only.
 - Put the claim rules in code and push them before the first result, as in E1.
 
-## 10. Stage 5: E2, new rooms (exploratory, 4 runs) — RUNNING (started 2026-12-19)
+## 10. Stage 5: E2, new rooms (exploratory, 4 runs) — DONE (2026-12-19, commit a8bb164)
 
 Plan: stage 5, with the batch balance of amendment C3.
 - Folds C236 and L212, arms D and L, seed 2024.
 - Training filter and BUT pair files as described there.
 - Result: `reports/id-distill/e2.md`, descriptive, no verdict, with the held-out room's zero-shot next to the arms.
 
-## 11. Summary of stage 4b and E2 (do NOT stop here)
+## 11. Summary of stage 4b and E2 (do NOT stop here) — DONE (2026-12-19; summary in STATUS)
 
 Write a short summary at the top of STATUS:
 - claims 1 and 2;
@@ -143,7 +143,7 @@ Write a short summary at the top of STATUS:
 
 Push, and **continue with item 12** (added 2026-12-18 so the GPUs don't idle).
 
-## 12. Stage 6: D-clean (18 runs)
+## 12. Stage 6: D-clean (18 runs) — RUNNING (pre-flight and claim code commit 302c1f5; runs started 2026-12-19)
 
 Plan: stage 6 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md` (amendments D).
 - Train only up to the trunk, with only the trunk loss (λ fixed from the E1 logs).
