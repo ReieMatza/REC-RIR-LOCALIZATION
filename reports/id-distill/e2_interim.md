@@ -7,6 +7,7 @@ Plan: `EXPERIMENTS_ID_DISTILL.md` stage 5 with amendment C3. Teacher and start: 
 - **C236, arm D:** held-out sources ordered NOT correctly (order accuracy 0.38 over 21 pairs), within-mic r -0.24 (zero-shot +0.17, twin +0.97); raw 31.8° against the training-label constant 47.4° and zero-shot 35.8° (below the constant, below zero-shot); synthetic guard 19.24°.
 - **C236, arm L:** held-out sources ordered NOT correctly (order accuracy 0.24 over 21 pairs), within-mic r -0.20 (zero-shot +0.17, twin +0.97); raw 36.4° against the training-label constant 47.4° and zero-shot 35.8° (below the constant, not below zero-shot); synthetic guard 17.75°.
 - **L212, arm D:** held-out sources ordered correctly (order accuracy 0.83 over 6 pairs), within-mic r +0.83 (zero-shot +0.93, twin +0.99); raw 27.2° against the training-label constant 42.6° and zero-shot 23.5° (below the constant, not below zero-shot); synthetic guard 19.28°.
+- **L212, arm L:** held-out sources ordered correctly (order accuracy 0.83 over 6 pairs), within-mic r +0.69 (zero-shot +0.93, twin +0.99); raw 33.1° against the training-label constant 42.6° and zero-shot 23.5° (below the constant, not below zero-shot); synthetic guard 18.83°.
 
 ## All numbers
 
@@ -23,6 +24,7 @@ Zero-shot = locked model on the measured RIRs; twin = locked model on their `exa
 | L212 | D step 2500 | 10 | yes | 0.83 | 6 | +0.86 | 27.2 | 22.8 | 19.8 | 0.93 | 0.00 | 42.6 | 0.73 | 10.9 | 36.8 | +0.23 | 17.0 | 13.5 | 19.84 |
 | L212 | D step 5000 | 10 | yes | 0.83 | 6 | +0.83 | 27.2 | 24.2 | 20.2 | 0.91 | 0.00 | 42.6 | 0.73 | 10.9 | 37.8 | +0.21 | 16.5 | 11.0 | 19.28 |
 | L212 | L step 2500 | 10 | yes | 0.83 | 6 | +0.69 | 32.9 | 29.7 | 22.1 | 1.29 | 0.00 | 42.6 | 0.73 | 10.9 | 37.8 | -0.00 | 10.4 | 7.8 | 18.72 |
+| L212 | L step 5000 | 10 | yes | 0.83 | 6 | +0.69 | 33.1 | 27.6 | 21.6 | 1.27 | 0.00 | 42.6 | 0.73 | 10.9 | 40.2 | +0.01 | 9.0 | 7.9 | 18.83 |
 
 ## Data
 

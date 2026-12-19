@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-19T10:39Z E2 L212 L (held-out room, 10 RIRs) step 5000: ordered correctly (order 0.83), r +0.69 (zero-shot +0.93, twin +0.99), raw 33.1 (label constant 42.6, zero-shot 23.5, twin 10.9); metadata swap raw 40.2; memo raw dEchorate 9.0, BUT 7.9; synthetic guard 18.83.
 - 2026-12-19T10:34Z E2 L212 D (held-out room, 10 RIRs) step 5000: ordered correctly (order 0.83), r +0.83 (zero-shot +0.93, twin +0.99), raw 27.2 (label constant 42.6, zero-shot 23.5, twin 10.9); metadata swap raw 37.8; memo raw dEchorate 16.5, BUT 11.0; synthetic guard 19.28.
 - 2026-12-19T09:36Z E2 C236 D (held-out room, 16 RIRs) step 5000: ordered NOT correctly (order 0.38), r -0.24 (zero-shot +0.17, twin +0.97), raw 31.8 (label constant 47.4, zero-shot 35.8, twin 9.5); metadata swap raw 34.1; memo raw dEchorate 16.8, BUT 11.4; synthetic guard 19.24.
 - 2026-12-19T09:24Z E2 C236 L (held-out room, 16 RIRs) step 5000: ordered NOT correctly (order 0.24), r -0.20 (zero-shot +0.17, twin +0.97), raw 36.4 (label constant 47.4, zero-shot 35.8, twin 9.5); metadata swap raw 34.1; memo raw dEchorate 9.9, BUT 7.5; synthetic guard 17.75.
