@@ -170,7 +170,7 @@ D-clean is done. The author released one more experiment: **D-diff** (plan "Amen
 loss that matches the student's embedding *difference* between two sources at the same microphone to the
 teacher's difference on their twins.
 
-## 14. Stage 8: D-diff (pre-flight + 18 runs)
+## 14. Stage 8: D-diff (pre-flight + 18 runs) — RUNNING (pre-flight and claim code pushed 2026-12-20)
 
 Plan: stage 8 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
 1. Build the pairs-of-pairs sampler, the shared speech/noise/gain, L_diff, σ_Δ (`sigma_diff_HT.pt`) and the
