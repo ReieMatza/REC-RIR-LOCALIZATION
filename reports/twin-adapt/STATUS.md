@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-20T18:33Z D-diff f6 seed 2024 (held out S6+S7, lambda 1) step 5000: A0 NOT correct, r +0.10 (D same seed +0.43), raw 32.2; A1 NOT correct, r -0.12 (D same seed -0.06), raw 40.5; held-out L_emb 0.880 (D 0.898, zero-shot 6.051), L_diff 0.555 (D 0.589, zero-shot 1.101); memo raw 12.1; synthetic guard 20.12.
 - 2026-12-20T16:42Z D-diff f3 seed 2024 (held out S1+S2, lambda 1) step 5000: A0 correct, r +0.73 (D same seed +0.71), raw 20.5; A1 correct, r +0.87 (D same seed +0.73), raw 47.4; held-out L_emb 0.849 (D 0.901, zero-shot 10.190), L_diff 0.701 (D 0.748, zero-shot 1.624); memo raw 14.3; synthetic guard 19.27.
 - 2026-12-20T16:37Z D-diff f4 seed 2024 (held out S3+S6, lambda 1) step 5000: A0 correct, r +0.46 (D same seed +0.58), raw 25.7; A1 NOT correct, r -0.18 (D same seed -0.05), raw 47.0; held-out L_emb 0.800 (D 0.824, zero-shot 8.916), L_diff 0.714 (D 0.770, zero-shot 2.438); memo raw 13.1; synthetic guard 19.25.
 - 2026-12-20T14:46Z D-diff f1 seed 2024 (held out S0+S1, lambda 1) step 5000: A0 correct, r +0.79 (D same seed +0.75), raw 44.8; A1 correct, r +0.79 (D same seed +0.81), raw 42.8; held-out L_emb 1.204 (D 1.216, zero-shot 8.489), L_diff 1.040 (D 1.063, zero-shot 2.229); memo raw 17.2; synthetic guard 18.45.
