@@ -1,3 +1,58 @@
 {
- "complete": false
+ "complete": true,
+ "C1": {
+  "verdict": "NEITHER BETTER",
+  "units_Dclean_higher": 5,
+  "units_D_higher": 7,
+  "mean_difference": -0.03852935610579621,
+  "seed_mean_r_Dclean": [
+   0.6451,
+   0.7886,
+   0.7876,
+   0.391,
+   0.3768,
+   0.5509,
+   0.817,
+   -0.4212,
+   -0.2742,
+   0.7748,
+   0.3658,
+   -0.0099
+  ],
+  "seed_mean_r_D": [
+   0.7587,
+   0.8498,
+   0.9367,
+   -0.6864,
+   0.7076,
+   0.795,
+   0.6026,
+   -0.1009,
+   0.6783,
+   0.5874,
+   0.1782,
+   -0.0523
+  ]
+ },
+ "C2": {
+  "verdict": "NOT WORSE",
+  "mean_difference": -0.03852935610579621,
+  "units_correct_Dclean": 27,
+  "units_correct_D": 26
+ },
+ "C3": {
+  "verdict": "NOT TESTABLE",
+  "reversals_Dclean": {
+   "2024": 0,
+   "2025": 0,
+   "2026": 1
+  },
+  "reversals_D": {
+   "2024": 1,
+   "2025": 1,
+   "2026": 1
+  },
+  "total_Dclean": 1,
+  "total_D": 3
+ }
 }
