@@ -143,7 +143,7 @@ Write a short summary at the top of STATUS:
 
 Push, and **continue with item 12** (added 2026-12-18 so the GPUs don't idle).
 
-## 12. Stage 6: D-clean (18 runs) — RUNNING (pre-flight and claim code commit 302c1f5; runs started 2026-12-19)
+## 12. Stage 6: D-clean (18 runs) — DONE (2026-12-20, commit 9e7232e)
 
 Plan: stage 6 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md` (amendments D).
 - Train only up to the trunk, with only the trunk loss (λ fixed from the E1 logs).
@@ -154,7 +154,7 @@ Plan: stage 6 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md` (amendments D).
 - If the free GPU would otherwise idle while E2 finishes, it may start the D-clean pre-flight and runs, once the
   pre-flight and the rules are pushed.
 
-## 13. Stop (stop point D-clean)
+## 13. Stop (stop point D-clean) — DONE (2026-12-20; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS:
 - claims C1–C3;
