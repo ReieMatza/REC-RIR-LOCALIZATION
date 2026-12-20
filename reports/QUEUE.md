@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-18 noon (D-clean added after E2).
+the commit. Last updated by the planner: 2026-12-20 (D-diff).
 
 **Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
 micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
@@ -163,3 +163,29 @@ Write a short summary at the top of STATUS:
 - the held-out cleaning gap (L_trunk, L_emb, L_KL) for zero-shot, D and D-clean.
 
 Push and stop.
+
+## Decisions after D-clean (planner and author, 2026-12-20)
+
+D-clean is done. The author released one more experiment: **D-diff** (plan "Amendments E", stage 8). It is D plus a
+loss that matches the student's embedding *difference* between two sources at the same microphone to the
+teacher's difference on their twins.
+
+## 14. Stage 8: D-diff (pre-flight + 18 runs)
+
+Plan: stage 8 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
+1. Build the pairs-of-pairs sampler, the shared speech/noise/gain, L_diff, σ_Δ (`sigma_diff_HT.pt`) and the
+   alternating real/synthetic micro-batches.
+2. Run the 500-step pre-flight with λ = 0 and fix λ. Write `ddiff_preflight.md`, put the claim rules E-A to E-D in
+   code, and push both **before the first D-diff run**.
+3. Run six folds × seeds 2024, 2025, 2026, two single-GPU runs in parallel. Update `ddiff_interim.md` after every
+   run, then write `reports/id-distill/ddiff.md` with the claims at the top.
+
+## 15. Stop (stop point D-diff)
+
+Write a short summary at the top of STATUS and push:
+- claims E-A to E-D;
+- λ;
+- per seed: mean r, units correct, reversals and raw angle for D-diff and D;
+- the held-out cleaning gap (L_trunk, L_emb, L_KL) and the difference gap for zero-shot, D and D-diff.
+
+Then stop.

@@ -5,7 +5,7 @@ For the worker. Written 2026-12-16 by the planner, agreed with the author. Follo
 curve (`reports/data-limit/report_6fold.md`). Everything not stated here is as in
 `reports/distill/EXPERIMENTS_DISTILL.md`, its `ANSWERS.md`, and `reports/distill-cv/EXPERIMENTS_DISTILL_CV.md`.
 
-**This plan runs in stages with stop points (after stages 1 and 1b, and after E1). `QUEUE.md` lists only the stages the author has released. Do
+**This plan runs in stages with stop points (after stages 1 and 1b, after E1, after D-clean and after D-diff). `QUEUE.md` lists only the stages the author has released. Do
 not start a stage that `QUEUE.md` does not list.**
 
 ## Amendments 2026-12-16, after stage 1 (agreed with the author)
@@ -78,6 +78,19 @@ Changes:
   the same seeds (E1 and stage 4b).
 - **D3. Its claims are fixed now,** before any stage 4b or D-clean result, so all three seeds count.
 - **D4. The old stage 6** (learning curve) becomes **stage 7**, still only on the author's go-ahead.
+
+## Amendments E, 2026-12-20 (agreed with the author)
+
+- **E1. New stage 8, D-diff.** D plus one new loss on pairs of training sources at the same microphone: the
+  student's embedding *difference* between the two must match the teacher's difference on their twins.
+  - The per-microphone offset cancels in the difference, so it cannot be memorised. What remains is how the
+    embedding changes with source direction, the signal that generalizes.
+  - Difference matching was chosen over a contrastive loss. dEchorate repeats each position over 11
+    configurations and 5 nearby microphones, so a contrastive loss would push apart recordings that should look
+    alike, and it would not keep the embedding geometry that the frozen heads read.
+- **E2. Seeds 2024–2026, compared with arm D** of the same seeds (E1, stage 4b). Claims are fixed in stage 8,
+  before any D-diff result.
+- **E3. Later:** L-full and D-full (heads trainable) may follow as a separate stage, not part of this release.
 
 ## Why
 
@@ -572,6 +585,92 @@ with r ≤ −0.5; each arm has 36 runs.
   ceiling and the training-source constant.
 
 Write `reports/id-distill/dclean.md` with C1–C3 at the top.
+
+## Stage 8: D-diff, matching embedding differences (amendments E1, E2)
+
+Everything not stated here is exactly as arm D of E1 and stage 4b: the six folds of `e1_folds.json`, the filtered
+HT pairs, clamped metadata, `sigma_HT.pt`, 5 000 steps, AdamW lr 1e-4 cosine to 1e-6, effective batch 4, 50 %
+synthetic replay, frozen parts, the teacher (the locked model on the HT twins), and the evaluation.
+
+### Training pairs of pairs
+
+- **A training pair of pairs** is two recordings A and B from the fold's filtered training pairs with the **same
+  wall configuration, array and microphone** and **different sources**.
+- **Sampling:** draw A uniformly over the training recordings that have at least one partner, then B uniformly
+  among A's partners. Report per fold how many training recordings have no partner (they are never drawn as A,
+  only possibly as B) and the number of distinct (A, B) source combinations per microphone.
+- **Shared signal:** A, B and their two twins use the **same speech segment and the same noise segment**. The
+  noise gain is computed for A exactly as D computes it, and the same gain is applied to B and both twins. So
+  the difference between A and B comes only from their room responses.
+
+### Loss
+
+- **D's three losses, unchanged,** on each of A and B (L_KL with τ = 2, L_emb, L_trunk, weight 1, averaged over
+  the two clips as D averages over a micro-batch).
+- **New:** L_diff = mean over the 96 embedding dimensions of ((Δs − Δt) / σ_Δ)², where:
+  - Δs = z_student(A) − z_student(B) on the measured clips;
+  - Δt = z_teacher(twin A) − z_teacher(twin B);
+  - z is the same embedding tap that L_emb uses (`taps.z`);
+  - σ_Δ is the per-dimension standard deviation of Δt over 2 000 teacher pairs of pairs drawn from the
+    training pairs of all folds (saved as `sigma_diff_HT.pt`).
+- Real micro-batch loss = D's losses + **λ · L_diff**.
+
+### Batches
+
+- Micro-batches alternate: one **real** micro-batch (the pair A, B with their twins for the teacher), then one
+  **synthetic** micro-batch of two clips with the original losses.
+- With 2-step accumulation, each optimizer step sees 2 real and 2 synthetic clips: effective batch 4, half real,
+  as in D.
+- The real and synthetic terms must carry the same relative weight per optimizer step as in D. Report how this
+  is done in code.
+
+### λ (fixed before the first D-diff run)
+
+- Run a **500-step pre-flight** of fold 1, seed 2024, with the D-diff sampler and **λ = 0** (L_diff computed and
+  logged, not trained).
+- **ratio** = mean(real_emb) / mean(real_diff) over steps 0–500.
+- **λ** = the value in {0.5, 1, 2, 4, 8} nearest to the ratio on a log scale.
+- Also at step 0: L_diff with the student on the **twins** (it must be ≈ 0) and on the measured clips (> 0), on
+  50 pairs of pairs. Confirm that the frozen tensors stay unchanged.
+- Write λ, the ratio, these checks and σ_Δ's summary to `reports/id-distill/ddiff_preflight.md`. Push it **and
+  the claim rules below in code** before the first D-diff run.
+
+### Runs
+
+- Six folds × seeds **2024, 2025, 2026** = **18 runs**, seed 2024 first, two single-GPU runs in parallel.
+- W&B group `id-distill`, runs `ddiff-f<k>-s<seed>`. Outputs under `/storage/reie/experiments/id-distill/ddiff/`.
+- Update `reports/id-distill/ddiff_interim.md` after every run.
+
+### Evaluation
+
+As in E1 (held-out measured ID RIRs, clamped metadata, 20 clips per RIR, SNR 20 dB, seed 42; steps 2 500 for
+monitoring and 5 000 judged), plus:
+- the **held-out cleaning gap** of stage 6 (L_trunk, L_emb, L_KL against the locked model on the HT twins);
+- the **held-out difference gap**: L_diff on pairs of the two held-out sources at the same configuration and
+  microphone, with D's value for the same seed next to it.
+
+### Claims (fixed in advance; judged step 5 000; against arm D of the same seed)
+
+- **E-A, cleaner embedding:** the pooled held-out L_emb is **at most 0.8 × D's**, in **each** of the three seeds.
+- **E-B, better ordering:** D-diff's seed-mean within-microphone r is higher than D's in **at least 9 of 12
+  units**, and the mean over units of the difference is **≥ +0.2**. Otherwise "not shown".
+- **E-C, lower angle error:** the pooled clip-level raw angle error is **at least 3° below D's**, in **each** of
+  the three seeds.
+- **E-D, not worse than D:** all three of these hold:
+  - the mean over units of the seed-mean r difference is ≥ −0.05;
+  - units correct summed over the three seeds are at least D's minus 2;
+  - the raw angle error pooled over the three seeds is at most D's + 2°.
+
+  Otherwise **"worse"**.
+
+### Also reported (descriptive)
+
+- Per seed: raw and folded angle, distance, edge fraction, mean r, units correct, reversals, memorisation and
+  synthetic guard, for D-diff next to D.
+- Per unit: r for each seed, for D-diff and D.
+- The held-out cleaning gap and difference gap for zero-shot, D and D-diff.
+
+Write `reports/id-distill/ddiff.md` with claims E-A to E-D at the top.
 
 ## Stage 7: learning curve (only on the author's go-ahead)
 
