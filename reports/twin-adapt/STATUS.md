@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-21T17:30Z Planner: headroom reading MODEST noted; 4c not integrated. New plan reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md: E1 arm D with the composites C-4c (locked backbone + H1 4c_s2024) and C-3 (+ H1 3_s2024), 6 folds x seeds 2024-2026 = 36 runs; reading G-A: C-4c minus C-3 mean r >= +0.10 averaged over seeds and positive in >= 2/3, units correct not lower, reversals not higher. QUEUE: L-full PAUSED again after runs in progress (item 19), item 21 embedding distillation, item 22 resume L-full, item 23 stop.
 - 2026-12-21T16:47Z L-full f3 seed 2024 (held out S1+S2) step 5000: A0 correct, r +0.90 (L +0.89, D +0.71), raw 19.2; A1 correct, r +0.75 (L +0.97, D +0.73), raw 41.3; held-out gap L_trunk/L_emb/L_KL 0.810/9.283/2.713; memo raw 2.1; synthetic guard 19.11.
 - 2026-12-21T16:44Z L-full f4 seed 2024 (held out S3+S6) step 5000: A0 correct, r +0.95 (L +0.86, D +0.58), raw 18.1; A1 NOT correct, r -0.89 (L -0.86, D -0.05), raw 47.2; held-out gap L_trunk/L_emb/L_KL 0.947/6.909/4.712; memo raw 2.2; synthetic guard 18.93.
 - 2026-12-21T14:08Z QUEUE 19 started: L-full queue resumed (pid 228633); it continues from the first run without a step-5000 evaluation.

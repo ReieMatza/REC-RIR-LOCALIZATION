@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-21 10:15 (embedding headroom test first; L-full paused).
+the commit. Last updated by the planner: 2026-12-21 19:30 Israel time (L-full paused again; item 21 embedding distillation first).
 
 **Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
 micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
@@ -236,11 +236,35 @@ Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_HEADROOM.md`.
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
 
-## 20. Stop (stop point L-full)
+**PAUSE (planner, 2026-12-21 17:30Z):** let the L-full runs in progress finish their step-5000 evaluation and report
+them as usual, but **start no new L-full run**. Then go to item 21. L-full resumes in item 22.
+
+## 20. (moved) The L-full stop is now item 23
+
+## Decision on the embedding stage (planner and author, 2026-12-21 evening)
+
+Headroom reading MODEST (4c +1.4° over today's design on synthetic, no change on measured). 4c is **not**
+integrated into the full model for now. The author asks whether a new embedding stage distils better: tested in
+item 21 **before** the rest of L-full.
+
+## 21. Distillation with the headroom composites (G0 + 36 runs)
+
+Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
+- G0: build the composites C-4c and C-3, run the reproduction check, σ for L_emb, and the smoke test. If the check
+  fails: BLOCKED, then item 22.
+- G1: 2 composites × 6 folds × seeds 2024, 2025, 2026, in the plan's order; `G1_interim.md` after every pair.
+- Then `reports/embedding/distill.md` with G-A and G-B at the top. Write a short summary at the top of STATUS, push,
+  and **continue with item 22** (do not stop).
+
+## 22. Resume L-full
+
+Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
+
+## 23. Stop (stop point L-full)
 
 Write a short summary at the top of STATUS and push:
 - claims F-A to F-D;
 - per seed: mean r, units correct, reversals, raw angle and memorisation for L-full, L and D;
 - the guard range of the L-full runs.
 
-Then stop.
+Also repeat the summary of item 21 (G-A, G-B) in one line. Then stop.
