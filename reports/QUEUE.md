@@ -196,7 +196,7 @@ D-diff is closed: E-A, E-B and E-C not shown, E-D "not worse". No more loss vari
 The author released one baseline: **L-full**, arm L with the whole model trainable, heads included (plan
 "Amendments F", stage 9).
 
-## 16. Stage 9: L-full (18 runs) — RUNNING (claim code pushed 2026-12-21)
+## 16. Stage 9: L-full (18 runs) — PAUSED (2026-12-21; f1 and f2 of seed 2024 trained, being evaluated)
 
 **PAUSE (planner, 2026-12-21 10:15 Israel time):** let the L-full runs that are in progress finish their step-5000
 evaluation and report them as usual, but **start no new L-full run**. Then go to item 18 (embedding headroom test).
@@ -223,7 +223,7 @@ The author asked whether the embedding stage (everything after Rec-RIR's pooling
 convolutions see only about 7 frequency bins, and its max pool drops frequency position. The author asked to test
 this **before** L-full.
 
-## 18. Embedding headroom test (cache + 6 heads + 2 confirmation runs)
+## 18. Embedding headroom test (cache + 6 heads + 2 confirmation runs) — RUNNING (started 2026-12-21)
 
 Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_HEADROOM.md`.
 - H0: the feature cache and its check. If the check fails: BLOCKED, then go to item 19.
