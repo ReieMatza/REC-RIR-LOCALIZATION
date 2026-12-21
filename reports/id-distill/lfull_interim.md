@@ -59,6 +59,7 @@ The model on the measured clip against the locked model on the HT twin (held-out
 |---|---|---|---|---|
 | 1 | 2024 | 0.662 | 5.840 | 5.679 |
 | 2 | 2024 | 0.705 | 4.395 | 3.284 |
+| 3 | 2024 | 0.810 | 9.283 | 2.713 |
 | 4 | 2024 | 0.947 | 6.909 | 4.712 |
 
 ## Claims
