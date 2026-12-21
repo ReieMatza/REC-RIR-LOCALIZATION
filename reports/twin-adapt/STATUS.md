@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-21T20:51Z QUEUE 21 G0 done (reports/embedding/G0.md; composites = locked backbone + headroom head seed 2024): C-4c: synthetic 14.904 deg / 0.2111 m (headroom 14.904 / 0.2110), dEchorate measured raw 67.43 (headroom 67.42), HT twin raw 21.66; trainable 3,386,977 / frozen 627,828 parameters; sigma_emb median 0.610; C-3: synthetic 16.569 deg / 0.2236 m (headroom 16.567 / 0.2235), dEchorate measured raw 79.62 (headroom 79.62), HT twin raw 26.10; trainable 3,212,256 / frozen 627,828 parameters; sigma_emb median 0.686.
 - 2026-12-21T20:47Z L-full f1 seed 2025 (held out S0+S1) step 5000: A0 correct, r -0.19 (L -0.07, D +0.75), raw 66.8; A1 correct, r -0.06 (L +0.37, D +0.85), raw 75.9; held-out gap L_trunk/L_emb/L_KL 0.675/5.057/5.801; memo raw 2.2; synthetic guard 18.49.
 - 2026-12-21T20:47Z L-full f2 seed 2025 (held out S0+S2) step 5000: A0 correct, r +0.97 (L +0.99, D +0.94), raw 22.9; A1 NOT correct, r -0.72 (L -0.32, D -0.69), raw 48.2; held-out gap L_trunk/L_emb/L_KL 0.740/5.847/3.183; memo raw 2.1; synthetic guard 18.34.
 - 2026-12-21T19:00Z L-full f5 seed 2024 (held out S3+S7) step 5000: A0 NOT correct, r -0.88 (L +0.81, D +0.58), raw 52.1; A1 NOT correct, r -0.90 (L -0.54, D +0.70), raw 48.3; held-out gap L_trunk/L_emb/L_KL 1.016/8.526/6.930; memo raw 2.2; synthetic guard 19.36.
