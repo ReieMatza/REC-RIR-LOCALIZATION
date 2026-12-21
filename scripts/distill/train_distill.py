@@ -134,6 +134,7 @@ def main():
     ap.add_argument("--sigma", default=str(EXP / "sigma.pt"))
     ap.add_argument("--heldout", nargs="*", default=None, help="distill-cv: held-out sources of the fold (asserted absent)")
     ap.add_argument("--allow-s8", action="store_true", help="id-distill E1: S8 pairs that pass the filter may be in training")
+    ap.add_argument("--composite", default=None, help="embedding distillation: composite checkpoint (scripts/embedding/composite.py) as student start and teacher")
     ap.add_argument("--lambda-trunk", type=float, default=1.0, help="id-distill D-clean: weight of L_trunk (the only real-clip loss)")
     ap.add_argument("--extra-info", default=None, help="JSON file merged into run_info.json (distill-cv fold description)")
     a = ap.parse_args()
@@ -162,19 +163,31 @@ def main():
     clip = float(tcfg["clip_grad_norm_value"])
     tf = transform()
 
-    student = build_model(a.arm == "Dfilm")
-    load_state(student, LOCKED, allow_missing_prefixes=("film_early_",) if a.arm == "Dfilm" else ())
-    student = student.to(dev)
-    names_train, names_frozen = set_trainable(student, a.arm)
+    if a.composite:  # embedding distillation (reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md): student and teacher = the composite
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "embedding"))
+        import composite as comp
+        assert a.arm == "D", "composites are distilled with arm D only"
+        student = comp.load(a.composite).to(dev)
+        names_train, names_frozen = comp.set_trainable(student)
+        bn_names = [n for n, m in student.named_modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+        assert set(bn_names) <= {"bb.embedding_1dconv.bn1", "net.emb.e.bn1"}, bn_names
+    else:
+        student = build_model(a.arm == "Dfilm")
+        load_state(student, LOCKED, allow_missing_prefixes=("film_early_",) if a.arm == "Dfilm" else ())
+        student = student.to(dev)
+        names_train, names_frozen = set_trainable(student, a.arm)
+        bn_names = [n for n, m in student.named_modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+        assert bn_names == ["embedding_1dconv.bn1"], "unexpected BatchNorm layers"
     bn_eval = [m for n, m in student.named_modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
-    assert [n for n, m in student.named_modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)] == \
-        ["embedding_1dconv.bn1"], "unexpected BatchNorm layers"
     s_taps = Taps(student)
     teacher = t_taps = sig_d = sig_c = None
     if a.arm in ("D", "Dfilm", "DL", "Dclean"):
-        teacher = build_model(False)
-        load_state(teacher, LOCKED)
-        teacher = teacher.to(dev).eval()
+        if a.composite:
+            teacher = comp.load(a.composite).to(dev).eval()
+        else:
+            teacher = build_model(False)
+            load_state(teacher, LOCKED)
+            teacher = teacher.to(dev).eval()
         for p in teacher.parameters():
             p.requires_grad = False
         t_taps = Taps(teacher)
@@ -191,7 +204,7 @@ def main():
     info = {"arm": a.arm, "trainable_params": n_tr, "total_params": n_all, "trainable_tensors": len(names_train),
             "frozen_tensors": len(names_frozen), "frozen_names": names_frozen,
             "film_trainable": [n for n in names_train if "film" in n.lower()],
-            "bn_eval": ["embedding_1dconv.bn1"], "steps": a.steps, "accum": a.accum, "micro_batch": 2,
+            "bn_eval": bn_names, "composite": a.composite, "steps": a.steps, "accum": a.accum, "micro_batch": 2,
             "lr": a.lr, "seed": a.seed, "teacher": str(LOCKED) if teacher is not None else None,
             "train_pairs": None, "clip_grad_norm_value": clip, "loss_weights_synthetic": w, "tau": TAU,
             "cmd": " ".join(sys.argv), "lambda_trunk": a.lambda_trunk if a.arm == "Dclean" else None}
@@ -244,6 +257,8 @@ def main():
 
     def save(path, full):
         obj = {"model": student.state_dict(), "steps": step, "arm": a.arm}
+        if a.composite:
+            obj["composite"] = student.variant
         if full:
             obj.update(optimizer=opt.state_dict(), scheduler=sched.state_dict(), scaler=scaler.state_dict())
         tmp = str(path) + ".tmp"

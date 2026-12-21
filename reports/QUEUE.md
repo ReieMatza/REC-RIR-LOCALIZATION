@@ -232,7 +232,7 @@ Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_HEADROOM.md`.
 - Write a short summary at the top of STATUS (the reading, Δ per seed, every head's test angle and distance, the
   dEchorate twin-to-measured gaps), push, and **continue with item 19** (do not stop).
 
-## 19. Resume L-full
+## 19. Resume L-full — PAUSED (2026-12-21 17:27Z)
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
 
@@ -247,7 +247,7 @@ Headroom reading MODEST (4c +1.4° over today's design on synthetic, no change o
 integrated into the full model for now. The author asks whether a new embedding stage distils better: tested in
 item 21 **before** the rest of L-full.
 
-## 21. Distillation with the headroom composites (G0 + 36 runs)
+## 21. Distillation with the headroom composites (G0 + 36 runs) — RUNNING (started 2026-12-21)
 
 Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - G0: build the composites C-4c and C-3, run the reproduction check, σ for L_emb, and the smoke test. If the check
