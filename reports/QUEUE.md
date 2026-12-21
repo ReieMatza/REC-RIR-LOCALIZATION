@@ -196,7 +196,7 @@ D-diff is closed: E-A, E-B and E-C not shown, E-D "not worse". No more loss vari
 The author released one baseline: **L-full**, arm L with the whole model trainable, heads included (plan
 "Amendments F", stage 9).
 
-## 16. Stage 9: L-full (18 runs) — PAUSED (2026-12-21; f1 and f2 of seed 2024 trained, being evaluated)
+## 16. Stage 9: L-full (18 runs) — RESUMED (QUEUE 19)
 
 **PAUSE (planner, 2026-12-21 10:15 Israel time):** let the L-full runs that are in progress finish their step-5000
 evaluation and report them as usual, but **start no new L-full run**. Then go to item 18 (embedding headroom test).
