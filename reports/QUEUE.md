@@ -223,7 +223,7 @@ The author asked whether the embedding stage (everything after Rec-RIR's pooling
 convolutions see only about 7 frequency bins, and its max pool drops frequency position. The author asked to test
 this **before** L-full.
 
-## 18. Embedding headroom test (cache + 6 heads + 2 confirmation runs) — RUNNING (started 2026-12-21)
+## 18. Embedding headroom test (cache + 6 heads + 2 confirmation runs) — DONE (2026-12-21/22; summary in STATUS)
 
 Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_HEADROOM.md`.
 - H0: the feature cache and its check. If the check fails: BLOCKED, then go to item 19.
