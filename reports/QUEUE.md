@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-21 (L-full).
+the commit. Last updated by the planner: 2026-12-21 10:15 (embedding headroom test first; L-full paused).
 
 **Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
 micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
@@ -198,13 +198,45 @@ The author released one baseline: **L-full**, arm L with the whole model trainab
 
 ## 16. Stage 9: L-full (18 runs) — RUNNING (claim code pushed 2026-12-21)
 
+**PAUSE (planner, 2026-12-21 10:15 Israel time):** let the L-full runs that are in progress finish their step-5000
+evaluation and report them as usual, but **start no new L-full run**. Then go to item 18 (embedding headroom test).
+L-full resumes in item 19.
+
 Plan: stage 9 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
 1. Add the L-full arm (all parameters trainable; BatchNorm statistics frozen, as in L). Report the trainable
    parameter count next to L's. Put the claim rules F-A to F-D in code and push them before the first result.
 2. Run six folds × seeds 2024, 2025, 2026, two single-GPU runs in parallel. Update `lfull_interim.md` after every
    run, then write `reports/id-distill/lfull.md` with the claims at the top.
 
-## 17. Stop (stop point L-full)
+## 17. (moved) The L-full stop is now item 20
+
+Write a short summary at the top of STATUS and push:
+- claims F-A to F-D;
+- per seed: mean r, units correct, reversals, raw angle and memorisation for L-full, L and D;
+- the guard range of the L-full runs.
+
+Then stop.
+
+## Decisions on the embedding stage (planner and author, 2026-12-21)
+
+The author asked whether the embedding stage (everything after Rec-RIR's pooling over time) is the weak link. Its
+convolutions see only about 7 frequency bins, and its max pool drops frequency position. The author asked to test
+this **before** L-full.
+
+## 18. Embedding headroom test (cache + 6 heads + 2 confirmation runs)
+
+Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_HEADROOM.md`.
+- H0: the feature cache and its check. If the check fails: BLOCKED, then go to item 19.
+- H1, in the plan's order: 4a, 4b, 4c, then 3, 2, 1, then the confirmation runs (4\* and 3, seed 2025).
+- `H1_interim.md` after every head, then `reports/embedding/headroom.md` with the reading at the top.
+- Write a short summary at the top of STATUS (the reading, Δ per seed, every head's test angle and distance, the
+  dEchorate twin-to-measured gaps), push, and **continue with item 19** (do not stop).
+
+## 19. Resume L-full
+
+Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
+
+## 20. Stop (stop point L-full)
 
 Write a short summary at the top of STATUS and push:
 - claims F-A to F-D;
