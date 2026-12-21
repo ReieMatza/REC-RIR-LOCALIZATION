@@ -56,13 +56,16 @@ TAU = 2.0
 def set_trainable(model, arm: str):
     names_train, names_frozen = [], []
     for n, p in model.named_parameters():
-        frozen = n.startswith(HEAD_PREFIXES) or (arm == "Dclean" and n.startswith(CLEAN_PREFIXES))
+        frozen = (n.startswith(HEAD_PREFIXES) or (arm == "Dclean" and n.startswith(CLEAN_PREFIXES))) and arm != "Lfull"
         if "film" in n.lower() and arm in ("D", "L", "Dclean"):
             frozen = True
         p.requires_grad = not frozen
         (names_frozen if frozen else names_train).append(n)
     # every module of the heads and their FiLM must be frozen
-    assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith(HEAD_PREFIXES))
+    if arm == "Lfull":  # id-distill stage 9: every parameter trains (BatchNorm statistics stay frozen through eval mode)
+        assert all(p.requires_grad for p in model.parameters())
+    else:
+        assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith(HEAD_PREFIXES))
     if arm == "Dclean":  # nothing downstream of ctf_layers[-1] on the localization path may train
         assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith(HEAD_PREFIXES + CLEAN_PREFIXES) or "film" in n.lower())
     return names_train, names_frozen
@@ -115,7 +118,7 @@ def kl_term(lt, ls):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm", "DL", "Dclean"])
+    ap.add_argument("--arm", required=True, choices=["D", "L", "Dfilm", "DL", "Dclean", "Lfull"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--steps", type=int, default=20000)

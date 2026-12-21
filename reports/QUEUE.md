@@ -196,7 +196,7 @@ D-diff is closed: E-A, E-B and E-C not shown, E-D "not worse". No more loss vari
 The author released one baseline: **L-full**, arm L with the whole model trainable, heads included (plan
 "Amendments F", stage 9).
 
-## 16. Stage 9: L-full (18 runs)
+## 16. Stage 9: L-full (18 runs) — RUNNING (claim code pushed 2026-12-21)
 
 Plan: stage 9 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
 1. Add the L-full arm (all parameters trainable; BatchNorm statistics frozen, as in L). Report the trainable
