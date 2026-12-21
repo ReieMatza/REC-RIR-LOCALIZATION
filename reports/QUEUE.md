@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-20 (D-diff).
+the commit. Last updated by the planner: 2026-12-21 (L-full).
 
 **Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
 micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
@@ -187,5 +187,28 @@ Write a short summary at the top of STATUS and push:
 - λ;
 - per seed: mean r, units correct, reversals and raw angle for D-diff and D;
 - the held-out cleaning gap (L_trunk, L_emb, L_KL) and the difference gap for zero-shot, D and D-diff.
+
+Then stop.
+
+## Decisions after D-diff (planner and author, 2026-12-21)
+
+D-diff is closed: E-A, E-B and E-C not shown, E-D "not worse". No more loss variants of D, and D-full is not run.
+The author released one baseline: **L-full**, arm L with the whole model trainable, heads included (plan
+"Amendments F", stage 9).
+
+## 16. Stage 9: L-full (18 runs)
+
+Plan: stage 9 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`.
+1. Add the L-full arm (all parameters trainable; BatchNorm statistics frozen, as in L). Report the trainable
+   parameter count next to L's. Put the claim rules F-A to F-D in code and push them before the first result.
+2. Run six folds × seeds 2024, 2025, 2026, two single-GPU runs in parallel. Update `lfull_interim.md` after every
+   run, then write `reports/id-distill/lfull.md` with the claims at the top.
+
+## 17. Stop (stop point L-full)
+
+Write a short summary at the top of STATUS and push:
+- claims F-A to F-D;
+- per seed: mean r, units correct, reversals, raw angle and memorisation for L-full, L and D;
+- the guard range of the L-full runs.
 
 Then stop.

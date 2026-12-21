@@ -5,7 +5,7 @@ For the worker. Written 2026-12-16 by the planner, agreed with the author. Follo
 curve (`reports/data-limit/report_6fold.md`). Everything not stated here is as in
 `reports/distill/EXPERIMENTS_DISTILL.md`, its `ANSWERS.md`, and `reports/distill-cv/EXPERIMENTS_DISTILL_CV.md`.
 
-**This plan runs in stages with stop points (after stages 1 and 1b, after E1, after D-clean and after D-diff). `QUEUE.md` lists only the stages the author has released. Do
+**This plan runs in stages with stop points (after stages 1 and 1b, after E1, after D-clean, after D-diff and after L-full). `QUEUE.md` lists only the stages the author has released. Do
 not start a stage that `QUEUE.md` does not list.**
 
 ## Amendments 2026-12-16, after stage 1 (agreed with the author)
@@ -91,6 +91,14 @@ Changes:
 - **E2. Seeds 2024–2026, compared with arm D** of the same seeds (E1, stage 4b). Claims are fixed in stage 8,
   before any D-diff result.
 - **E3. Later:** L-full and D-full (heads trainable) may follow as a separate stage, not part of this release.
+
+## Amendments F, 2026-12-21, after D-diff (agreed with the author)
+
+- D-diff (`ddiff.md`, commit 0081544): E-A, E-B and E-C not shown, E-D "not worse". It is closed; D-full is not
+  run.
+- **F1. New stage 9, L-full:** arm L with the **whole model trainable**, including the angle and distance heads,
+  their FiLM layers and all FiLM generators. It is the "fine-tune everything with the true labels" baseline, and
+  is compared with L and D of the same seeds.
 
 ## Why
 
@@ -671,6 +679,48 @@ monitoring and 5 000 judged), plus:
 - The held-out cleaning gap and difference gap for zero-shot, D and D-diff.
 
 Write `reports/id-distill/ddiff.md` with claims E-A to E-D at the top.
+
+## Stage 9: L-full, the whole model trained on the true labels (amendment F1)
+
+Everything not stated here is exactly as arm L of E1 and stage 4b: the six folds of `e1_folds.json`, the same
+filtered HT pair list (L uses the measured RIRs and labels only), clamped metadata, 5 000 steps, AdamW lr 1e-4
+cosine to 1e-6, effective batch 4, 50 % synthetic replay with the original losses, the measured clips trained with
+the original localization losses against the true labels, and the evaluation.
+
+- **What trains:** every parameter, including `angle_fc*`, `radius_head`, `film_angle_1`, `film_angle_2`,
+  `film_radius` and all FiLM generators (`film_conditioner` and the backbone's FiLM). `embedding_1dconv.bn1` and
+  every other BatchNorm stay in **eval mode** (statistics frozen, as in L; their affine parameters train).
+- **Check:** report the trainable parameter count next to L's, and assert that no parameter is frozen except
+  BatchNorm statistics.
+- **Runs:** six folds × seeds **2024, 2025, 2026** = **18 runs**, seed 2024 first, two single-GPU runs in
+  parallel. W&B group `id-distill`, runs `lfull-f<k>-s<seed>`. Outputs under
+  `/storage/reie/experiments/id-distill/lfull/`. Update `reports/id-distill/lfull_interim.md` after every run.
+- **Evaluation:** as in E1, plus the held-out cleaning gap of stage 6 (for comparison with D; L-full has no
+  teacher in training).
+- Put the claim rules below in code and push them before the first L-full result.
+
+### Claims (fixed in advance; judged step 5 000; seeds 2024–2026; against L and D of the same seeds)
+
+Seed-mean r is the mean of a unit's within-microphone r over the three seeds; a reversal is a (unit, seed) run
+with r ≤ −0.5 (36 runs per arm).
+
+- **F-A, L-full better than L:** L-full's seed-mean r is higher than L's in **at least 9 of 12 units**, and the
+  mean difference is **≥ +0.2**. "L better" is the mirror rule; otherwise "neither better".
+- **F-B, L-full against D:** the same rule against D: "L-full better", "D better" or "neither better".
+- **F-C, L-full reverses more than L:** L-full has **at least 14** reversals (L has 10 of 36) **and** more than L
+  in at least 2 of the 3 seeds. Otherwise "not shown".
+- **F-D, synthetic guard:** every run's guard ≤ the locked model + 2° on the same subset. Report any run that
+  fails it.
+
+### Also reported (descriptive)
+
+- Per seed, for L-full, L and D: raw and folded angle, distance, edge fraction, mean r, units correct, reversals,
+  memorisation (raw on the training pairs) and guard.
+- Per unit: r for each seed, for L-full, L and D.
+- Pooled over the three seeds, next to zero-shot, the fair median, the twin ceiling and the held-out cleaning
+  gap.
+
+Write `reports/id-distill/lfull.md` with F-A to F-D at the top.
 
 ## Stage 7: learning curve (only on the author's go-ahead)
 
