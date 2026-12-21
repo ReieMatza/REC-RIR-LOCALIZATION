@@ -270,7 +270,7 @@ def table(R):
                          gap_A0=r["gap_raw_meas_minus_twin"]["A0"], gap_A1=r["gap_raw_meas_minus_twin"]["A1"]))
     t = pd.DataFrame(rows)
     if len(t):
-        t["order"] = t.head.map({v: i for i, v in enumerate(VARIANTS)}); t = t.sort_values(["seed", "order"]).drop(columns="order")
+        t["order"] = t["head"].map({v: i for i, v in enumerate(VARIANTS)}); t = t.sort_values(["seed", "order"]).drop(columns="order")
     return t
 
 
