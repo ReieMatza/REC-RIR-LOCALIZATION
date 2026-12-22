@@ -4,6 +4,32 @@ You run experiments for the paper "Room-Conditioned Monaural Speaker Localizatio
 (author: Reie Matza). A separate Claude session, **the planner**, writes the plans and reads your results from this
 branch on GitHub. Neither the planner nor the author is watching your session. **Never wait for an answer.**
 
+## On TAU powerslurm (hostname `*.powerslurm`): these rules come first
+
+The rest of this file was written for RunAI (`/storage/reie`). On powerslurm, this section overrides it where
+they differ; on RunAI, ignore this section.
+
+- **Training only through `sbatch` on `gpu-general-pool`, never inside your own job.** Your session runs inside
+  the `claude-worker` job (a CPU job on `power-general-public-pool`). Do not train, evaluate on a GPU, or run
+  anything heavy there, in an interactive `srun` shell, or on the login node; quick CPU checks (imports, reading
+  files, a small script) are fine. This replaces "launch detached with `setsid nohup`/`tmux`": on powerslurm a
+  long job is a Slurm job, and it outlives your session by itself.
+- **`train.py` runs:** `CONFIG=config/<file>.toml RUN_NAME=<name> [START_CKPT=ckpt/epoch35.tar] sbatch
+  slurm/recrir_train.sbatch` from the repo root (`--gres=gpu:2` for `*-2gpu` configs). It maps the data paths,
+  checks every listed file, resumes from `latest.tar` after a preemption or the time limit, and keeps one W&B
+  run per `RUN_NAME`. Details in the script header.
+- `gpu-general-pool` is preemptible (`PreemptMode=REQUEUE`, `GraceTime=0`): a job can be killed at any moment
+  and restarted with the same job id. Anything you run there must save and resume; `train.py` saves at
+  validation epochs, so that much work can be lost. `scripts/distill/` and the other experiment scripts still
+  hardcode `/storage/reie/...` paths: they do not run here until they are ported.
+- Check jobs with `squeue -u $USER` and `sacct -j <id>`, not `ps`/`nvidia-smi` (the GPUs are on other nodes).
+  Logs: `/scratch300/reiematza/logs/`.
+- Account `public-blaufer_v2`, QoS `public`; jobs are capped at 7 days.
+- **Paths:** `/storage/reie/data/` → `/scratch300/reiematza/data/`; outputs → `/scratch300/reiematza/experiments/`;
+  Python env `/scratch300/reiematza/envs/recrir`; this checkout `~/work/REC-RIR-LOCALIZATION` (home: backed up,
+  2 GB quota, so no large files). Scratch is **not backed up** and old files are purged.
+- `source ~/.cluster_env.sh` sets the scratch caches (pip, Hugging Face, torch, W&B) and the Slurm account.
+
 ## At the start of every session (also after a crash or a restart)
 
 1. `cd /storage/reie/REC-RIR-LOCALIZATION && git fetch origin && git checkout twin-adapt && git pull`.

@@ -223,12 +223,19 @@ class BaseTrainer:
 
         state_dict["model"] = self.model.state_dict()
 
-        torch.save(state_dict, path.join(self.ckpt_dir, f"latest.tar"))
+        # Write to a temporary file and rename, so a job killed mid-save (e.g. a Slurm preemption with no
+        # grace time) leaves the previous checkpoint intact instead of a truncated one.
+        def _atomic_save(name):
+            final = path.join(self.ckpt_dir, name)
+            torch.save(state_dict, final + ".tmp")
+            os.replace(final + ".tmp", final)
+
+        _atomic_save("latest.tar")
         if is_best:
             self.logger.info(f"New best model saved")
-            torch.save(state_dict, path.join(self.ckpt_dir, f"best.tar"))
+            _atomic_save("best.tar")
         if period:
-            torch.save(state_dict, path.join(self.ckpt_dir, f"epoch{epoch}.tar"))
+            _atomic_save(f"epoch{epoch}.tar")
 
     def _is_best(self, metric):
         """
