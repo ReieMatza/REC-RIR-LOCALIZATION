@@ -256,6 +256,15 @@ Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - Then `reports/embedding/distill.md` with G-A and G-B at the top. Write a short summary at the top of STATUS, push,
   and **continue with item 22** (do not stop).
 
+## 21b. Head sharpness and sensitivity checks (evaluation only; runs alongside item 21)
+
+Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
+- Start it now, alongside item 21. Do not stop or delay item 21's runs. The checks are small and can share a GPU.
+  If GPU memory is too tight, run them between two pairs of item 21.
+- It needs the step-5000 checkpoints of item 21 C-3 and C-4c, folds 1-4, seed 2024. These already exist.
+- Write `reports/embedding/sensitivity.md` with the readings at the top, add a STATUS line, mark this item done and
+  push. Then continue with item 21 as before.
+
 ## 22. Resume L-full
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
