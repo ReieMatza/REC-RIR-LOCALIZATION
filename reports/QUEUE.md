@@ -256,7 +256,7 @@ Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - Then `reports/embedding/distill.md` with G-A and G-B at the top. Write a short summary at the top of STATUS, push,
   and **continue with item 22** (do not stop).
 
-## 21b. Head sharpness and sensitivity checks (evaluation only; runs alongside item 21)
+## 21b. Head sharpness and sensitivity checks (evaluation only; runs alongside item 21) — DONE (2026-12-22)
 
 Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
 - Start it now, alongside item 21. Do not stop or delay item 21's runs. The checks are small and can share a GPU.
