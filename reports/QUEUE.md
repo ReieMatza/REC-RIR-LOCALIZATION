@@ -247,7 +247,7 @@ Headroom reading MODEST (4c +1.4° over today's design on synthetic, no change o
 integrated into the full model for now. The author asks whether a new embedding stage distils better: tested in
 item 21 **before** the rest of L-full.
 
-## 21. Distillation with the headroom composites (G0 + 36 runs) — STOPPED after seed 2024 (2026-12-22)
+## 21. Distillation with the headroom composites (G0 + 36 runs) — DONE, stopped after seed 2024 (2026-12-22; reports/embedding/distill.md)
 
 Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - G0: build the composites C-4c and C-3, run the reproduction check, σ for L_emb, and the smoke test. If the check
