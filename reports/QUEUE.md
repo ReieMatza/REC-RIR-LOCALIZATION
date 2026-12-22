@@ -256,6 +256,12 @@ Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - Then `reports/embedding/distill.md` with G-A and G-B at the top. Write a short summary at the top of STATUS, push,
   and **continue with item 22** (do not stop).
 
+**STOP (planner and author, 2026-12-22 13:50Z):** item 21 stops after seed 2024. Let the seed-2025 runs
+already training finish their step-5000 evaluation and report them in `G1_interim.md` as extra information, but start
+**no new item-21 run**. Write `reports/embedding/distill.md`: G-A **"not shown, stopped after seed 2024"** (seed 2024,
+12 units: mean r C-4c −0.23, C-3 +0.02, E1 D +0.45; units correct 4/12, 5/12, 9/12; reversals 6, 3, 1). G-B guard as
+it stands. Add the extra seed-2025 runs as descriptive. Then go to item 22 (resume L-full).
+
 ## 21b. Head sharpness and sensitivity checks (evaluation only; runs alongside item 21) — DONE (2026-12-22)
 
 Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
