@@ -247,7 +247,7 @@ Headroom reading MODEST (4c +1.4° over today's design on synthetic, no change o
 integrated into the full model for now. The author asks whether a new embedding stage distils better: tested in
 item 21 **before** the rest of L-full.
 
-## 21. Distillation with the headroom composites (G0 + 36 runs) — RUNNING (started 2026-12-21)
+## 21. Distillation with the headroom composites (G0 + 36 runs) — STOPPED after seed 2024 (2026-12-22)
 
 Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`.
 - G0: build the composites C-4c and C-3, run the reproduction check, σ for L_emb, and the smoke test. If the check
@@ -271,7 +271,7 @@ Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
 - Write `reports/embedding/sensitivity.md` with the readings at the top, add a STATUS line, mark this item done and
   push. Then continue with item 21 as before.
 
-## 22. Resume L-full
+## 22. Resume L-full — RUNNING (resumed 2026-12-22 14:10Z)
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
 
@@ -283,7 +283,7 @@ The embedding track is closed: item 21 was stopped, and 21b showed that heads re
 brittle, and attention more so. The robust-convolution heads are parked. The next question is whether the number of
 measured positions is the limit. Plan: `reports/positions/EXPERIMENTS_POSITIONS.md`.
 
-## 24. P0: extra measured data with known geometry (CPU, no training; start now, alongside item 22)
+## 24. P0: extra measured data with known geometry (CPU, no training; start now, alongside item 22) — RUNNING (started 2026-12-22)
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. It runs in parallel with L-full and must not slow it
 down. Twin simulation may share a GPU briefly. Write `reports/positions/P0_data.md` with gate D0 at the top, then a

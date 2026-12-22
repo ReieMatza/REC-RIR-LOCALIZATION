@@ -451,4 +451,34 @@ def queue():
 
 
 if __name__ == "__main__":
-    {"g0": g0, "smoke": g0_smoke, "queue": queue, "tables": lambda: tables(), "final": final}[sys.argv[1]]()
+    {"g0": g0, "smoke": g0_smoke, "final_stopped": final_stopped, "queue": queue, "tables": lambda: tables(), "final": final}[sys.argv[1]]()
+
+
+def final_stopped():
+    """QUEUE 21 stopped after seed 2024 (planner and author, 2026-12-22): G-A 'not shown, stopped after seed 2024' with the seed-2024
+    numbers; G-B over every run that has a step-5000 evaluation; the extra seed-2025 runs descriptive."""
+    t, R, body = tables(final=True)
+    s4 = t[t.seed == 2024]
+    q = {a: s4[s4.arm == a] for a in ("C-4c", "C-3", "E1 D")}
+    assert all(len(v) == 12 for v in q.values()), {a: len(v) for a, v in q.items()}
+    g = t[t.arm.str.startswith("C-")].drop_duplicates(["arm", "seed", "fold"])
+    bad = g[~g.guard_ok.astype(bool)]
+    extra = t[(t.seed != 2024) & t.arm.str.startswith("C-")].drop_duplicates(["arm", "seed", "fold"])
+    ga = ("**G-A (C-4c distils better than C-3): NOT SHOWN, stopped after seed 2024** (planner and author, 2026-12-22). Seed 2024, 12 units: mean within-mic r "
+          + ", ".join(f"{a} {v.r.mean():+.2f}" for a, v in q.items()) + "; units correct " + ", ".join(f"{a} {int(v.correct.sum())}/12" for a, v in q.items())
+          + "; reversals (r ≤ −0.5) " + ", ".join(f"{a} {int((v.r <= REV).sum())}" for a, v in q.items()) + ".")
+    gb = (f"**G-B (guard): {'ALL RUNS WITHIN THEIR GUARD' if bad.empty else f'{len(bad)} RUN(S) OUTSIDE THE GUARD (numbers invalid)'}** over the {len(g)} runs with a step-5000 evaluation. Limits "
+          + ", ".join(f"C-{v} {guard_limit(v):.2f}°" for v in VARS) + "; ranges " + ", ".join(f"{a} {g[g.arm == a].guard.min():.2f}–{g[g.arm == a].guard.max():.2f}°" for a in ("C-4c", "C-3"))
+          + (f"; outside: {', '.join(f'{r.arm} f{r.fold} s{r.seed}: {r.guard:.2f}' for r in bad.itertuples())}" if not bad.empty else "") + ".")
+    ex = ("Extra runs (descriptive, not part of any reading): " + ", ".join(f"{r.arm} f{r.fold} s{r.seed}" for r in extra.sort_values(["seed", "fold", "arm"]).itertuples()) + ". Their per-unit numbers are in the tables below."
+          if len(extra) else "")
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
+    top = ["# Does a new embedding stage distil better? (E1 arm D with the headroom composites) — stopped after seed 2024\n",
+           "Plan: `reports/embedding/EXPERIMENTS_EMBEDDING_DISTILL.md`. Composites: `G0.md`. Stopped by the planner and the author after seed 2024 (QUEUE 21, 2026-12-22 13:50Z); the head checks of item 21b "
+           "(`sensitivity.md`) explain why. Judged step 5 000.\n", "## Readings\n", "- " + ga, "- " + gb, "", ex, ""]
+    tail = ["## Runs, commands, commit\n", "- W&B project `rec-rir-localization`, group `embedding-distill`, runs `ed-<C4c|C3>-f<k>-s<seed>`.",
+            "- Training: `train_distill.py --arm D --composite <composites/C4c.tar|C3.tar> ... --seed <seed>`; queue `scripts/embedding/edistill.py queue` (stopped). Runs: `/storage/reie/experiments/embedding/distill/<C4c|C3>/f<k>/s<seed>/`.",
+            f"- Report generated at commit {commit} (`edistill.py final_stopped`).", ""]
+    (REP / "distill.md").write_text("\n".join(top) + "\n" + body + "\n".join(tail))
+    print("\n".join(top))
+    return q, g, bad, extra
