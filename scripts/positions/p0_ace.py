@@ -10,6 +10,8 @@ of the 8-channel linear array, in metres; every array and the source at 1.19 m (
   Chromebook channel 1 at the centre of the 2-channel laptop.
 The "Single" set duplicates one of these channels (checked: it is compared with each config's channel 1 and skipped if equal).
 RT60: the corpus' measured full-band T60, mean over the channels of the configuration (Data/..._Corpus_Mean_DRRs_and_T60s.csv, "Mean T60").
+2 ms rule: the median is taken per recording session (room x microphone position, across its arrays): ACE's sessions have different
+latencies (position 1 about +3 to +5 ms against position 2 in the first build, grouped per array type).
 Office 2 has a notch (79 x 113 cm, drawing) and the Building Lobby a column: both are kept and flagged (ID rules decide).
 """
 from __future__ import annotations
@@ -70,7 +72,7 @@ def main(configs=("Crucif", "Lin8Ch", "Mobile", "EM32", "Chromebook")):
                 ch1 = x[:, 0]
                 rt = float(T[(c, room, p)])
                 m = np.array(cfg[c]); s = np.array(src)
-                write("ace", f"ACE_{room}", f"P{p}_{c}", "Fostex", ch1, fs, L, m, s, rt, "ACE corpus measured full-band T60 (mean over the configuration's channels)", f"ace-{c}",
+                write("ace", f"ACE_{room}", f"P{p}_{c}", "Fostex", ch1, fs, L, m, s, rt, "ACE corpus measured full-band T60 (mean over the configuration's channels)", f"ace-{room}-P{p}",
                       extra={"channel": 1, "position_exact": EXACT[c], "room_flag": FLAG.get(room, ""), "n_channels": int(x.shape[1])})
                 rows.append((room, p, c))
                 sg = X / "Single" / room / str(p) / f"Single_{code}_{p}_RIR.wav"
