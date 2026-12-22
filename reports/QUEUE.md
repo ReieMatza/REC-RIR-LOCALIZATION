@@ -275,11 +275,30 @@ Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
 
-## 23. Stop (stop point L-full)
+## 23. (moved) The stop is now item 26
+
+## Decision (planner and author, 2026-12-22 afternoon)
+
+The embedding track is closed: item 21 was stopped, and 21b showed that heads refitted on frozen features are
+brittle, and attention more so. The robust-convolution heads are parked. The next question is whether the number of
+measured positions is the limit. Plan: `reports/positions/EXPERIMENTS_POSITIONS.md`.
+
+## 24. P0: extra measured data with known geometry (CPU, no training; start now, alongside item 22)
+
+Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. It runs in parallel with L-full and must not slow it
+down. Twin simulation may share a GPU briefly. Write `reports/positions/P0_data.md` with gate D0 at the top, then a
+STATUS line, and push. If a dataset cannot be downloaded or has no usable geometry: note it, skip it and continue.
+
+## 25. K: the learning curve (GPU, after item 22)
+
+Same plan, stage K: K-more seed 2024, then K-fewer k = 3 and k = 4, then K-more seed 2025 (24 runs at most).
+Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
+
+## 26. Stop
 
 Write a short summary at the top of STATUS and push:
 - claims F-A to F-D;
 - per seed: mean r, units correct, reversals, raw angle and memorisation for L-full, L and D;
 - the guard range of the L-full runs.
 
-Also repeat the summary of item 21 (G-A, G-B) in one line. Then stop.
+Also repeat the summary of item 21 (G-A, G-B) in one line. Also add one line each for items 24 (D0, new kept geometries) and 25 (K-A, K-B, next step from the plan's table). Then stop.
