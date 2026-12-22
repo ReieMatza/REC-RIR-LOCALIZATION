@@ -283,7 +283,7 @@ The embedding track is closed: item 21 was stopped, and 21b showed that heads re
 brittle, and attention more so. The robust-convolution heads are parked. The next question is whether the number of
 measured positions is the limit. Plan: `reports/positions/EXPERIMENTS_POSITIONS.md`.
 
-## 24. P0: extra measured data with known geometry (CPU, no training; start now, alongside item 22) — RUNNING (started 2026-12-22)
+## 24. P0: extra measured data with known geometry (CPU, no training; start now, alongside item 22) — DONE (2026-12-22; D0 PASS)
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. It runs in parallel with L-full and must not slow it
 down. Twin simulation may share a GPU briefly. Write `reports/positions/P0_data.md` with gate D0 at the top, then a

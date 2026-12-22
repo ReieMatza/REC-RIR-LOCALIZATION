@@ -1,8 +1,6 @@
 # P0: extra measured data with known geometry
 
-**Interim (2026-12-22 16:10Z): ACE's 32-channel Eigenmike set (14.2 GB) is still downloading; it adds at most 14 geometries (7 rooms x 2 positions). Everything else is final.**
-
-**Total: 204 new kept geometries and 472 kept pairs** (2 ms rule), against dEchorate A0/A1's 14 array × loudspeaker cells. Of them 10 pairs are in distribution (stage-1 rules, label only).
+**Total: 217 new kept geometries and 485 kept pairs** (2 ms rule), against dEchorate A0/A1's 14 array × loudspeaker cells. Of them 13 pairs are in distribution (stage-1 rules, label only).
 
 **Gate D0: PASS** (usable for D-big if ≥ 100 new kept geometries pass the 2 ms rule).
 
@@ -11,7 +9,7 @@ Plan: `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. Code: `scripts/pos
 | dataset | licence | RIRs | pairs written | kept (2 ms) | ID | distinct geometries | kept geometries | ID geometries | rooms | room-parameter equality |
 |---|---|---|---|---|---|---|---|---|---|---|
 | mirage | free of charge for research (MIRaGe page; no explicit licence file) | 468 | 468 | 422 | 0 | 156 | 154 | 0 | 3 | 100 checked, max diff 0.0e+00 |
-| ace | CC BY 4.0 (Zenodo record; Imperial's page states CC BY-ND 4.0) | 56 | 56 | 50 | 10 | 56 | 50 | 10 | 7 | 50 checked, max diff 0.0e+00 |
+| ace | CC BY 4.0 (Zenodo record; Imperial's page states CC BY-ND 4.0) | 70 | 70 | 63 | 13 | 70 | 63 | 13 | 7 | 63 checked, max diff 0.0e+00 |
 
 Geometry = room × microphone position × source position, ignoring reverberation settings (MIRaGe's three T60 settings share one geometry). ID = all of R1–R13 (R11/R12 on the unclamped height and RT60 with stage 1's extended ranges; R1 fails for rooms flagged as not a clean shoebox).
 
@@ -19,7 +17,7 @@ Geometry = room × microphone position × source position, ignoring reverberatio
 
 | dataset | R1 | R12 | R13 | R3 | R5 | R6 |
 |---|---|---|---|---|---|---|
-| ace | 16 | 0 | 6 | 39 | 14 | 6 |
+| ace | 20 | 0 | 7 | 48 | 14 | 6 |
 | mirage | 0 | 156 | 46 | 468 | 0 | 147 |
 
 ## Per dataset
