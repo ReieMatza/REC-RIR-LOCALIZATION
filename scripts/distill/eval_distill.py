@@ -193,7 +193,7 @@ def git_push(paths, msg):
         run = lambda *c: subprocess.run(["git", "-C", str(PROJECT), *c], capture_output=True, text=True,  # noqa
                                         env={**__import__("os").environ, **env})
         run("add", *[str(p) for p in paths])
-        run("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", "--", *[str(p) for p in paths])
+        run("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>", "--", *[str(p) for p in paths])
         for i in range(4):
             p = run("pull", "--rebase", "--autostash", "origin", "twin-adapt")  # before every push: two runs report in parallel
             while p.returncode:  # a clash of two new top lines in STATUS.md is resolved by keeping both; anything else aborts

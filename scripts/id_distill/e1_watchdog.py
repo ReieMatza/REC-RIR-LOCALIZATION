@@ -12,5 +12,5 @@ os.environ["WATCHDOG_DIR"] = str(W)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import worker3_watchdog as w  # noqa: E402
 
-w.logs = lambda: [f for f in [W / "chain.log", *sorted(R.glob("f*/[DL]*/train.log")), *sorted(R.glob("f*/[DL]*/eval.log"))] if f.exists()]
+w.logs = lambda: [f for f in [W / "chain.log", *sorted(f for g in ("f*/[DL]*", "f*/s2*", "*-f*-s*") for n in ("train", "eval") for f in R.glob(f"{g}/{n}.log"))] if f.exists()]
 w.main()

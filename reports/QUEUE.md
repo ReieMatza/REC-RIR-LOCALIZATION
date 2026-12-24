@@ -291,7 +291,7 @@ Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. It runs in parallel
 down. Twin simulation may share a GPU briefly. Write `reports/positions/P0_data.md` with gate D0 at the top, then a
 STATUS line, and push. If a dataset cannot be downloaded or has no usable geometry: note it, skip it and continue.
 
-## Takeover 2026-12-24 (new worker, one GPU): read before item 24b
+## Takeover 2026-12-24 (new worker, one GPU): read before item 24b — DONE (2026-12-24; STATUS)
 
 The previous worker stopped without reporting after 2026-12-22 18:23Z. Its detached jobs may have kept running for a
 while, and `scripts/positions/run_k.sh` was set to start K by itself after the L-full chain. Before running anything:
@@ -307,7 +307,7 @@ while, and `scripts/positions/run_k.sh` was set to start K by itself after the L
 3. Half-done runs: as CLAUDE.md (move to `_interrupted/`, rerun from the start when their item comes).
 4. Write the takeover STATUS line and push.
 
-## 24b. HT twins for dEchorate arrays 2–5 (amendment 2026-12-24; before any K-more run)
+## 24b. HT twins for dEchorate arrays 2–5 (amendment 2026-12-24; before any K-more run) — DONE (2026-12-24; check PASS, reports/positions/K_G2_HT.md)
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-24.
 - Re-simulate the twin of each of the **1 455** A2–A5 pairs that pass the 2 ms rule, with the procedure of stage
@@ -318,7 +318,7 @@ Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-24.
 - Check: 100 pairs, the room parameters of the twin equal the clamped metadata (max |diff| 0). Write
   `reports/positions/K_G2_HT.md`, STATUS line, push.
 
-## 25. K: the learning curve (GPU, before the rest of L-full)
+## 25. K: the learning curve (GPU, before the rest of L-full) — RUNNING (started 2026-12-24)
 
 Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-fewer k = 3 and k = 4, then K-more seed
 2025 (24 runs at most; skip any run already valid and reported). On one GPU this takes about 1.5 days. **Stop

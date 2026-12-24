@@ -5,11 +5,10 @@
   subsets  reports/positions/K_subsets.json (before any run): per fold, k = 4 drawn from the fold's training loudspeakers with
            numpy.random.default_rng(7000 + fold), then k = 3 from that k = 4 subset (nested); a subset that leaves an array with fewer than 2
            loudspeakers of >= 10 pairs is redrawn with the next rng draw
-  g2       /storage/reie/data/positions-pairs/arrX-clamped/: the dechorate-arrX pairs (A2-A5) that pass the 2 ms rule, copied with the B1 clamps applied
-           to the metadata only (room height >= 2.5 m, RT60 >= 0.2 s); the twin is the stored one; microphone-to-wall distance unchanged (outside the
-           training range, kept); labels from the arrX tree (eval_but's loader)
+  g2       /storage/reie/data/positions-pairs/arrX-HT/ (scripts/positions/g2_ht.py, QUEUE 24b): the 1 455 dechorate-arrX pairs (A2-A5) that pass the 2 ms rule, with
+           HT twins and metadata clamped alike (room height 2.5 m, RT60 >= 0.2 s); microphone-to-wall distance unchanged (outside the training range, kept)
   pairs    <EXP>/k/<run>/pairs_train.csv: K-fewer = the fold's E1 pairs of the subset's loudspeakers; K-more = group G1 (the fold's E1 pairs) + group G2
-           (arrX-clamped without the fold's two held-out loudspeakers; S8 kept) -> --balance group --kl-groups G1
+           (arrX-HT without the fold's two held-out loudspeakers; S8 kept) -> --balance group --kl-groups G1
   queue    order: K-more seed 2024 (folds 1-6), K-fewer k = 3 and k = 4 (seed 2024), K-more seed 2025; one run per GPU
   tables   reports/positions/K_interim.md, K/{runs.csv, readings.json};  final -> reports/positions/K.md
 
@@ -49,8 +48,7 @@ from e1 import E1, EVERY, EXP, PY, STEPS, UNITS, evaluate, folds, md  # noqa: E4
 
 K = EXP / "k"
 REP = REPO / "reports/positions"
-G2 = Path("/storage/reie/data/positions-pairs/arrX-clamped")
-ARRX = Path("/storage/reie/data/twin-adapt-pairs/dechorate-arrX")
+G2 = Path("/storage/reie/data/positions-pairs/arrX-HT")
 GUARD, REV = 21.56, -0.5
 
 
@@ -90,26 +88,8 @@ def subsets():
 
 
 def g2():
-    from scripts.eval_but import load_rotated_but_entries
-    if (G2 / "index.csv").exists():
-        return pd.read_csv(G2 / "index.csv")
-    (G2 / "twin").mkdir(parents=True, exist_ok=True)
-    x = pd.read_csv(ARRX / "index.csv")
-    x = x[~x.excluded].copy()
-    root = Path("/storage/reie/data/dechorate-arrX")
-    lab = {str(Path(e["rir_path"]).parent.parent.relative_to(root.resolve())): (float(e["angle_deg"]), float(e["radius_m"])) for e in load_rotated_but_entries(root)}
-    rows = []
-    for r in x.itertuples():
-        d = dict(np.load(r.twin_path))
-        h0, t0 = float(d["room_sz"][2]), float(np.ravel(d["RT60"])[0])
-        d["room_sz"] = np.array([d["room_sz"][0], d["room_sz"][1], max(h0, 2.5)], dtype=np.float64)
-        d["RT60"] = np.float64(max(t0, 0.2))
-        f = G2 / "twin" / r.name
-        np.savez(f, **d)
-        a, rad = lab[r.rel]
-        rows.append(dict(rel=r.rel, name=r.name, room=r.room, mic=r.mic, source=r.source, twin_path=str(f), angle_deg=a, radius_m=rad, height_orig=h0, rt60_orig=t0, group="G2"))
-    d = pd.DataFrame(rows); d.to_csv(G2 / "index.csv", index=False)
-    print("G2:", len(d), "pairs;", d.groupby(d.mic.str[:2]).size().to_dict(), "| heights", sorted(d.height_orig.unique()), "| RT60 < 0.2:", int((d.rt60_orig < .2).sum()))
+    d = pd.read_csv(G2 / "index.csv")
+    assert len(d) == 1455 and (d.group == "G2").all()
     return d
 
 
@@ -254,7 +234,7 @@ def queue():
     from cv_queue import env_for
     from eval_distill import git_push, status_line
     subsets(); g2()
-    gpus, inf, mutex = os.environ.get("E1_GPUS", "0 1").split(), info(), threading.Lock()
+    gpus, inf, mutex = os.environ.get("E1_GPUS", "0").split(), info(), threading.Lock()
     log = lambda m: print(time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), m, flush=True)  # noqa: E731
     todo, tries = list(RUNS), {}
 
