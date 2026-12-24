@@ -134,3 +134,12 @@ Otherwise: **not shown**.
 - per-unit tables as in `e1.md`.
 
 Then a STATUS summary.
+
+## Amendment 2026-12-24: HT twins for group G2
+
+In K-more, the A2–A5 metadata is clamped (height 2.5 m, RT60 ≥ 0.2 s), as in E1. The previous worker used the stored
+twins, which were simulated at the true height and RT60. The teacher therefore received twin audio that disagrees with
+its metadata. In E1 the twins were re-simulated with the clamped values (HT twins), so that audio and metadata agree.
+
+**Change:** G2 uses **HT twins** made exactly like the A0/A1 HT twins (QUEUE item 24b). Any K-more run trained with
+the stored twins is invalid and is rerun. Nothing else changes: same pairs, same readings.

@@ -17,6 +17,9 @@ branch on GitHub. Neither the planner nor the author is watching your session. *
    - the run folders of the current item under `/storage/reie/experiments/`: a run is finished only if its
      final evaluation file exists.
    - Do **not** start a second copy of a job that is still running.
+   - `/storage` is shared between hosts, but `nvidia-smi` and `ps` show only yours. A run whose log changed in the
+     last 30 minutes may still be running on another host: leave it alone and check again later.
+   - Finished runs that have no STATUS line yet: report them; do not rerun them.
    - Move the folder of an interrupted run to `_interrupted/` next to it, then rerun it from the start.
 4. Check the hardware: `nvidia-smi`, and that `/storage/reie` is mounted. Run a 50-step memory smoke test (as
    in `reports/HANDOFF_WORKER3.md` section 3) **only when the current item trains a model** and the GPUs differ

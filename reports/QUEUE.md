@@ -1,11 +1,12 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-21 19:30 Israel time (L-full paused again; item 21 embedding distillation first).
+the commit. Last updated by the planner: 2026-12-24 09:50 Israel time (new worker, one GPU; K before the rest of L-full; HT twins for A2-A5).
 
-**Hardware note:** 2× RTX 6000 Ada (2026-12-17). Training runs: one single-GPU run per GPU, two in parallel,
-micro-batch 2 × 2-step accumulation = effective batch 4, as in E1. No multi-GPU (DDP) runs. `git pull --rebase`
-before every push. If the GPUs change, follow the CLAUDE.md hardware check.
+**Hardware note:** from 2026-12-24 a new worker with **one GPU**. Training runs one at a time, micro-batch 2 ×
+2-step accumulation = effective batch 4, as in E1 (raise the accumulation only if memory requires it, keeping
+effective batch 4). No multi-GPU (DDP) runs. `git pull --rebase` before every push. The GPU is new, so do the
+CLAUDE.md hardware check and the 50-step smoke test.
 
 Earlier items (six-fold learning curve, R6) are done: see the 2026-12-13T19:32Z SUMMARY in
 `reports/twin-adapt/STATUS.md`.
@@ -271,9 +272,10 @@ Plan: `reports/embedding/EXPERIMENTS_HEAD_SENSITIVITY.md`. No training.
 - Write `reports/embedding/sensitivity.md` with the readings at the top, add a STATUS line, mark this item done and
   push. Then continue with item 21 as before.
 
-## 22. Resume L-full — RUNNING (resumed 2026-12-22 14:10Z)
+## 22. Resume L-full — PAUSED (2026-12-24, worker change); resumes in item 25b
 
-Continue item 16 from the first L-full run that has no step-5000 evaluation. Same rules as item 16.
+The previous worker stopped. Its last push was 2026-12-22 18:23Z, after L-full f3 and f4 of seed 2025. **Do not run
+L-full now.** First do the takeover check below, then items 24b and 25. L-full resumes in item 25b.
 
 ## 23. (moved) The stop is now item 26
 
@@ -289,10 +291,44 @@ Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, stage P0. It runs in parallel
 down. Twin simulation may share a GPU briefly. Write `reports/positions/P0_data.md` with gate D0 at the top, then a
 STATUS line, and push. If a dataset cannot be downloaded or has no usable geometry: note it, skip it and continue.
 
-## 25. K: the learning curve (GPU, after item 22)
+## Takeover 2026-12-24 (new worker, one GPU): read before item 24b
 
-Same plan, stage K: K-more seed 2024, then K-fewer k = 3 and k = 4, then K-more seed 2025 (24 runs at most).
+The previous worker stopped without reporting after 2026-12-22 18:23Z. Its detached jobs may have kept running for a
+while, and `scripts/positions/run_k.sh` was set to start K by itself after the L-full chain. Before running anything:
+1. **Jobs on another host.** `/storage` is shared, but `nvidia-smi` and `ps` only show this host. For every run folder
+   under `/storage/reie/experiments/id-distill/` (L-full) and the positions/K folders, check the newest log time.
+   If a log changed in the **last 30 minutes**, that job may still be running elsewhere: do not touch it. Write a
+   STATUS line and check again later.
+2. **Unreported finished runs.** Every L-full or K run with a final step-5000 evaluation that has no STATUS line yet:
+   report it now (STATUS line, interim files), in the item's usual format. Do not rerun it.
+   - **Exception:** K-more runs (group G2 = dEchorate A2–A5) trained with the stored twins are invalid under the
+     amendment below. Move their folders to `_invalid_stored_twins/` and report them in one line as "invalid,
+     rerun". K-fewer runs use only A0/A1 pairs and stay valid.
+3. Half-done runs: as CLAUDE.md (move to `_interrupted/`, rerun from the start when their item comes).
+4. Write the takeover STATUS line and push.
+
+## 24b. HT twins for dEchorate arrays 2–5 (amendment 2026-12-24; before any K-more run)
+
+Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-24.
+- Re-simulate the twin of each of the **1 455** A2–A5 pairs that pass the 2 ms rule, with the procedure of stage
+  1b.2 of `reports/id-distill/EXPERIMENTS_ID_DISTILL.md`: the same generator and positions, with room height and RT60
+  **clamped exactly as in the metadata** (height 2.5 m, RT60 ≥ 0.2 s).
+- Write to a new tree (`dechorate-arrX-twin/HT`) and rebuild the G2 pair file on it. Keep the same 1 455 pairs: do
+  not re-apply the 2 ms rule.
+- Check: 100 pairs, the room parameters of the twin equal the clamped metadata (max |diff| 0). Write
+  `reports/positions/K_G2_HT.md`, STATUS line, push.
+
+## 25. K: the learning curve (GPU, before the rest of L-full)
+
+Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-fewer k = 3 and k = 4, then K-more seed
+2025 (24 runs at most; skip any run already valid and reported). On one GPU this takes about 1.5 days. **Stop
+`run_k.sh` from starting L-full, or K, by itself:** run the items in this order.
 Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
+
+## 25b. Resume L-full (after item 25)
+
+Continue item 16 from the first L-full run that has no step-5000 evaluation (8 runs left: seed 2025 folds 1, 2, 5, 6
+and seed 2026, unless the takeover check finds more finished). About 2.5 h per run on one GPU. Same rules as item 16.
 
 ## 26. Stop
 
@@ -302,3 +338,5 @@ Write a short summary at the top of STATUS and push:
 - the guard range of the L-full runs.
 
 Also repeat the summary of item 21 (G-A, G-B) in one line. Also add one line each for items 24 (D0, new kept geometries) and 25 (K-A, K-B, next step from the plan's table). Then stop.
+
+**After item 25, push the K summary at the top of STATUS before starting 25b.** The planner reads it then.
