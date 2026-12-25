@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-24 09:50 Israel time (new worker, one GPU; K before the rest of L-full; HT twins for A2-A5).
+the commit. Last updated by the planner: 2026-12-25 08:10 Israel time (25a training-pair gap check alongside K; 25c L-more after K, before L-full).
 
 **Hardware note:** from 2026-12-24 a new worker with **one GPU**. Training runs one at a time, micro-batch 2 ×
 2-step accumulation = effective batch 4, as in E1 (raise the accumulation only if memory requires it, keeping
@@ -325,7 +325,22 @@ Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-few
 `run_k.sh` from starting L-full, or K, by itself:** run the items in this order.
 Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
 
-## 25b. Resume L-full (after item 25)
+## 25a. TG: training-pair gap check (evaluation only; alongside item 25)
+
+Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25, section TG. No training.
+- Run it now, between K runs or sharing the GPU, without delaying K by more than about an hour.
+- Include every k = 3 fold that is finished by then.
+- Write `reports/positions/TG.md` with the reading at the top, add a STATUS line and push.
+
+## 25c. L-more (after item 25, before item 25b)
+
+Same plan, amendment 2026-12-25, section L-more: 6 folds × seeds 2024 and 2025 = 12 runs, one at a time.
+`reports/positions/Lmore_interim.md` after every run. Then `reports/positions/Lmore.md` with L-A and the guard at the
+top. STATUS summary, push, then item 25b.
+
+**Order from here: 25 (with 25a alongside) → 25c → 25b → 26.**
+
+## 25b. Resume L-full (after item 25c)
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation (8 runs left: seed 2025 folds 1, 2, 5, 6
 and seed 2026, unless the takeover check finds more finished). About 2.5 h per run on one GPU. Same rules as item 16.
@@ -337,6 +352,6 @@ Write a short summary at the top of STATUS and push:
 - per seed: mean r, units correct, reversals, raw angle and memorisation for L-full, L and D;
 - the guard range of the L-full runs.
 
-Also repeat the summary of item 21 (G-A, G-B) in one line. Also add one line each for items 24 (D0, new kept geometries) and 25 (K-A, K-B, next step from the plan's table). Then stop.
+Also repeat the summary of item 21 (G-A, G-B) in one line. Also add one line each for items 24 (D0, new kept geometries), 25 (K-A, K-B, next step from the plan's table), 25a (TG reading, R) and 25c (L-A). Then stop.
 
 **After item 25, push the K summary at the top of STATUS before starting 25b.** The planner reads it then.

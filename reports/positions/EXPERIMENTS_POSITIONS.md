@@ -143,3 +143,67 @@ its metadata. In E1 the twins were re-simulated with the clamped values (HT twin
 
 **Change:** G2 uses **HT twins** made exactly like the A0/A1 HT twins (QUEUE item 24b). Any K-more run trained with
 the stored twins is invalid and is rerun. Nothing else changes: same pairs, same readings.
+
+## Amendment 2026-12-25: training-pair gap check (TG) and L-more
+
+Two additions, agreed with the author after the first 10 K runs. The held-out trunk gap stays at 0.52–0.53 in every
+D-type arm (E1 D, the composites, K-more, K-fewer), with more data and with less. Distillation removes only about
+15–20 % of it, against about 90 % of the embedding gap.
+
+### TG. Is the trunk gap a floor or a generalization gap? (evaluation only)
+
+- **Checkpoints** (step 5 000, seed 2024):
+  - E1 arm D, folds 1–6;
+  - D-clean, folds 1–6;
+  - K-more, folds 1–6;
+  - K-fewer k = 3, every fold that is finished when TG runs;
+  - the locked model (zero-shot).
+- **Pairs:** each fold's **training** pairs, exactly the set that checkpoint trained on:
+  - E1 D and D-clean: the fold's E1 training pairs;
+  - k = 3: its subset;
+  - K-more: G1 and G2, reported separately;
+  - the locked model: the E1 training pairs of each fold, plus G2.
+- **Protocol:** the same as the held-out cleaning gap in `reports/id-distill/dclean.md`: 4 clips per pair, SNR 20 dB,
+  seed 42, **validation** speech, training noise, student on the measured clip against the locked model on the HT
+  twin. The pairs (RIRs) have been seen in training; the speech has not.
+- **Report per fold × checkpoint:**
+  - L_trunk, L_emb and L_KL on the training pairs, next to the same checkpoint's held-out values and the locked
+    model's zero-shot values on the same pairs;
+  - the trunk removal fraction on the training pairs: (zero-shot − trained) / zero-shot.
+
+**Reading (fixed in advance), on E1 arm D, pooled over the six folds:** let R = training-pair L_trunk / held-out
+L_trunk.
+- **R ≥ 0.85: floor.** The student cannot remove that part of the difference even on RIRs it has seen. More data will
+  not fix it.
+- **R ≤ 0.60: generalization gap.**
+- Otherwise: **mixed.**
+
+Report the same R for D-clean, K-more (G1) and k = 3 as descriptive.
+
+### L-more. More positions with true labels
+
+- **E1 arm L exactly:**
+  - true localization labels;
+  - the same trainable parts and frozen parts as E1 arm L;
+  - 5 000 steps, effective batch 4, 50 % synthetic replay;
+  - the same test sets and evaluation.
+- **Real training pairs:**
+  - **G1:** the fold's E1 training pairs;
+  - **G2:** the 1 455 A2–A5 pairs, with the fold's held-out loudspeakers removed. True labels and metadata as in the
+    pair files, B1 clamps. No twin is used, so the twin version does not matter.
+- `--balance group`: the real clip is drawn half from G1 and half from G2. Use the true-label losses on both groups, as
+  in L-big.
+- Training seeds **2024 and 2025: 12 runs.** W&B runs `lmore-f<k>-s<seed>`.
+
+**Reading L-A (fixed in advance): more positions help with labels** if all of:
+- mean r (12 units) of L-more minus E1 arm L of the same seed, averaged over 2024 and 2025, is **≥ +0.10**, and
+  positive in both seeds;
+- units correct (out of 24) are not lower than E1 L's;
+- reversals are not higher.
+
+Otherwise: **not shown**.
+
+Guard as K. Descriptive: L-more against E1 D and K-more, memorisation, raw error.
+
+**What follows:** if L-A is shown, the planner and the author decide (a labelled D-big / L-big with the P0 data becomes
+a candidate). Otherwise L-A does not change the table above.
