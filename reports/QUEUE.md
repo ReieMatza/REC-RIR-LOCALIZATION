@@ -318,21 +318,23 @@ Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-24.
 - Check: 100 pairs, the room parameters of the twin equal the clamped metadata (max |diff| 0). Write
   `reports/positions/K_G2_HT.md`, STATUS line, push.
 
-## 25. K: the learning curve (GPU, before the rest of L-full) — RUNNING (started 2026-12-24)
+## 25. K: the learning curve (GPU, before the rest of L-full) — DONE (2026-12-25; reports/positions/K.md). K-more seed 2025 skipped by the author
 
 Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-fewer k = 3 and k = 4, then K-more seed
 2025 (24 runs at most; skip any run already valid and reported). On one GPU this takes about 1.5 days. **Stop
 `run_k.sh` from starting L-full, or K, by itself:** run the items in this order.
 Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
 
-## 25a. TG: training-pair gap check (evaluation only; alongside item 25) — READING DONE (2026-12-25, FLOOR, reports/positions/TG.md); K-more G2 and k = 3 fold 6 values follow after K
+## 25a. TG: training-pair gap check (evaluation only; alongside item 25) — READING DONE (2026-12-25, FLOOR, reports/positions/TG.md); K-more G2 and k = 3 fold 6 is added, K-more G2 follows after L-full
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25, section TG. No training.
 - Run it now, between K runs or sharing the GPU, without delaying K by more than about an hour.
 - Include every k = 3 fold that is finished by then.
 - Write `reports/positions/TG.md` with the reading at the top, add a STATUS line and push.
 
-## 25c. L-more (after item 25, before item 25b)
+## 25c. L-more (after item 25, before item 25b) — RUNNING (started 2026-12-25)
+
+**Author, 2026-12-25:** skip the remaining K runs and start L-more now, so that L-full has more time before RunAI closes on Thursday 2026-12-31.
 
 Same plan, amendment 2026-12-25, section L-more: 6 folds × seeds 2024 and 2025 = 12 runs, one at a time.
 `reports/positions/Lmore_interim.md` after every run. Then `reports/positions/Lmore.md` with L-A and the guard at the

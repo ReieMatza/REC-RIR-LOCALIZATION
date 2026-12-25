@@ -13,6 +13,17 @@
   },
   "all_minus_k3": 0.0982311446990265
  },
+ "K-B": {
+  "verdict": "NOT SHOWN",
+  "decided_by": "seed 2024 alone; seed 2025 skipped by the author",
+  "mean_r_difference_per_seed": {
+   "2024": -0.1115985697867296
+  },
+  "units_correct_more": 8,
+  "units_correct_D": 9,
+  "reversals_more": 1,
+  "reversals_D": 1
+ },
  "guard": {
   "verdict": "ALL RUNS WITHIN THE GUARD",
   "limit": 21.56,
@@ -23,5 +34,6 @@
   ],
   "outside": [],
   "above_21.26": []
- }
+ },
+ "next": "the planner and the author decide"
 }

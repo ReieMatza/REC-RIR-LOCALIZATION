@@ -93,7 +93,8 @@ def g2():
     return d
 
 
-RUNS = [("more", k, 2024) for k in range(1, 7)] + [(f"k{n}", k, 2024) for n in (3, 4) for k in range(1, 7)] + [("more", k, 2025) for k in range(1, 7)]
+SKIPPED = [("more", k, 2025) for k in range(1, 7)]  # skipped by the author on 2026-12-25 to give L-more and L-full the time
+RUNS = [("more", k, 2024) for k in range(1, 7)] + [(f"k{n}", k, 2024) for n in (3, 4) for k in range(1, 7)]
 
 
 def rd(kind, k, s):
@@ -152,6 +153,12 @@ def readings(t):
         help_ = np.mean(list(dif.values())) >= .10 and all(v > 0 for v in dif.values()) and cm >= ca and rm <= ra
         R["K-B"] = {"verdict": "MORE POSITIONS HELP" if help_ else "NOT SHOWN", "mean_r_difference_per_seed": {str(k): v for k, v in dif.items()}, "mean_difference": float(np.mean(list(dif.values()))),
                     "units_correct_more": cm, "units_correct_D": ca, "reversals_more": rm, "reversals_D": ra}
+    elif mo[2024] is not None and al[2024] is not None and SKIPPED:
+        # the author skipped K-more seed 2025 (2026-12-25): the rule needs a positive difference in both seeds, so a difference <= 0 in seed 2024 decides it
+        d24 = float(mo[2024].r.mean() - al[2024].r.mean())
+        if d24 <= 0:
+            R["K-B"] = {"verdict": "NOT SHOWN", "decided_by": "seed 2024 alone; seed 2025 skipped by the author", "mean_r_difference_per_seed": {"2024": d24}, "units_correct_more": int(mo[2024].correct.sum()),
+                        "units_correct_D": int(al[2024].correct.sum()), "reversals_more": int((mo[2024].r <= REV).sum()), "reversals_D": int((al[2024].r <= REV).sum())}
     g = t[t.kind != "all"].drop_duplicates(["kind", "fold", "seed"])
     if len(g):
         bad = g[g.guard > GUARD]
@@ -197,8 +204,8 @@ def final():
     top = ["# K: the learning curve (fewer and more measured positions)\n", "Plan: `reports/positions/EXPERIMENTS_POSITIONS.md`, stage K. Readings coded in `scripts/positions/k.py` before any K run.\n", "## Readings\n",
            f"- **K-A (fewer positions hurt): {a['verdict']}.** Mean r (12 units, seed 2024): k = 3 {a['mean_r']['k3']:+.3f}, k = 4 {a['mean_r']['k4']:+.3f}, all {a['mean_r']['all']:+.3f} (all − k3 {a['all_minus_k3']:+.3f}; "
            f"needed ordered and ≥ +0.15); units correct {a['units_correct']['k3']}, {a['units_correct']['k4']}, {a['units_correct']['all']} (needed non-decreasing).",
-           f"- **K-B (more positions help): {b['verdict']}.** Mean r K-more − E1 D: " + ", ".join(f"s{k} {v:+.3f}" for k, v in b["mean_r_difference_per_seed"].items()) + f", mean {b['mean_difference']:+.3f} (needed ≥ +0.10, positive in both); "
-           f"units correct {b['units_correct_more']}/24 vs {b['units_correct_D']}/24; reversals {b['reversals_more']} vs {b['reversals_D']}.",
+           f"- **K-B (more positions help): {b['verdict']}.** Mean r K-more − E1 D: " + ", ".join(f"s{k} {v:+.3f}" for k, v in b["mean_r_difference_per_seed"].items()) + " (needed: mean of two seeds ≥ +0.10, positive in both). K-more seed 2025 was skipped by the author on 2026-12-25; the negative seed 2024 already decides the rule. Seed 2024: "
+           f"units correct {b['units_correct_more']}/12 vs {b['units_correct_D']}/12; reversals {b['reversals_more']} vs {b['reversals_D']}.",
            f"- **Guard: {g['verdict']}.** Range {g['range'][0]:.2f}–{g['range'][1]:.2f}°, limit {GUARD}° (as written; locked + 2 on the same 1 000-clip subset = 21.26°" + (f"; above 21.26: {', '.join(g['above_21.26'])}" if g["above_21.26"] else "") + ").",
            f"- **Next step (the plan's table): {R['next']}.**", ""]
     tail = ["## Runs, commands, commit\n", "- W&B project `rec-rir-localization`, group `positions`: " + ", ".join(f"k-{kind}-f{k}-s{s}" for kind, k, s in RUNS) + ".",

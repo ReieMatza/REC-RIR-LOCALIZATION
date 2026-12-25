@@ -6,7 +6,7 @@ Plan: `EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25. Evaluation only; reading
 
 E1 arm D, six folds pooled: **R = 0.949** (training-pair L_trunk 0.506 / held-out 0.533); limits: floor ≥ 0.85, generalization gap ≤ 0.60. Trunk gap removed: 16.8 % on the training pairs, 15.8 % on the held-out pairs.
 
-Descriptive R: D-clean 0.938 (6 folds), K-more (G1) 0.957 (6 folds), k = 3 0.941 (5 folds).
+Descriptive R: D-clean 0.938 (6 folds), K-more (G1) 0.957 (6 folds), k = 3 0.928 (6 folds).
 
 Checkpoints: step 5 000, seed 2024; the zero-shot is the locked model. Protocol of the held-out cleaning gap: 4 clips per pair, SNR 20 dB, seed 42, validation speech, training noise; student on the measured clip against the locked model on the HT twin. Zero-shot and trained values use the same clips. Forward passes in fp16 autocast, as in training (the stored held-out values are fp32). Pooled = clip-weighted. The code reproduces the stored fold-1 held-out gaps of E1 D and the locked model within 0.092 %. **K-more on its G2 training pairs is still to come** (descriptive; it runs after K, to keep K's delay to about an hour).
 
@@ -17,14 +17,14 @@ Checkpoints: step 5 000, seed 2024; the zero-shot is the locked model. Protocol 
 | E1 D | pooled (6) | 7640 | 0.506 | 0.533 | 0.608 | 0.633 | 0.949 | 16.8 | 15.8 |
 | D-clean | pooled (6) | 7640 | 0.451 | 0.480 | 0.608 | 0.633 | 0.938 | 25.9 | 24.1 |
 | K-more (G1) | pooled (6) | 7640 | 0.507 | 0.530 | 0.608 | 0.633 | 0.957 | 16.5 | 16.2 |
-| k = 3 | pooled (5) | 3820 | 0.499 | 0.531 | 0.607 | 0.629 | 0.941 | 17.7 | 15.5 |
+| k = 3 | pooled (6) | 4708 | 0.498 | 0.536 | 0.601 | 0.633 | 0.928 | 17.2 | 15.3 |
 
 | checkpoint | fold | L_emb train | L_emb held-out | L_emb zero-shot, train pairs | L_emb zero-shot, held-out | L_KL train | L_KL held-out | L_KL zero-shot, train pairs | L_KL zero-shot, held-out |
 |---|---|---|---|---|---|---|---|---|---|
 | E1 D | pooled (6) | 0.357 | 0.907 | 7.706 | 8.586 | 0.238 | 1.849 | 5.667 | 7.231 |
 | D-clean | pooled (6) | 2.859 | 3.438 | 7.706 | 8.586 | 1.922 | 3.499 | 5.667 | 7.231 |
 | K-more (G1) | pooled (6) | 0.449 | 0.855 | 7.706 | 8.586 | 0.372 | 1.839 | 5.667 | 7.231 |
-| k = 3 | pooled (5) | 0.306 | 0.995 | 7.701 | 9.027 | 0.187 | 2.420 | 5.670 | 7.823 |
+| k = 3 | pooled (6) | 0.307 | 0.997 | 7.884 | 8.586 | 0.190 | 2.508 | 5.767 | 7.231 |
 
 ## Per fold: trunk
 
@@ -53,6 +53,7 @@ Checkpoints: step 5 000, seed 2024; the zero-shot is the locked model. Protocol 
 | E1 D | 6 | 1196 | 0.494 | 0.553 | 0.583 | 0.657 | 0.892 | 15.2 | 15.8 |
 | D-clean | 6 | 1196 | 0.441 | 0.496 | 0.583 | 0.657 | 0.890 | 24.2 | 24.5 |
 | K-more (G1) | 6 | 1196 | 0.497 | 0.542 | 0.583 | 0.657 | 0.917 | 14.7 | 17.5 |
+| k = 3 | 6 | 888 | 0.492 | 0.567 | 0.578 | 0.657 | 0.867 | 14.9 | 13.7 |
 
 ## Per fold: embedding and output
 
@@ -81,5 +82,6 @@ Checkpoints: step 5 000, seed 2024; the zero-shot is the locked model. Protocol 
 | E1 D | 6 | 0.359 | 0.898 | 8.737 | 6.051 | 0.246 | 2.110 | 6.743 | 3.829 |
 | D-clean | 6 | 2.852 | 2.986 | 8.737 | 6.051 | 2.143 | 2.913 | 6.743 | 3.829 |
 | K-more (G1) | 6 | 0.456 | 0.795 | 8.737 | 6.051 | 0.367 | 1.680 | 6.743 | 3.829 |
+| k = 3 | 6 | 0.312 | 1.006 | 8.672 | 6.051 | 0.204 | 3.014 | 6.183 | 3.829 |
 
 Per-clip values: `/storage/reie/experiments/id-distill/tg/`. Code: `scripts/positions/tg.py verify run report`.

@@ -108,6 +108,22 @@ def final():
     (REP / "Lmore.md").write_text("\n".join(top) + "\n" + body + "\n".join(tail)); print("\n".join(top))
 
 
+def publish():
+    """After the queue: Lmore.md, a STATUS summary, push. If runs are missing the reading is not made and STATUS says so."""
+    from eval_distill import git_push, status_line
+    left = [x for x in RUNS if not res(*x)]
+    if left:
+        tables(); status_line(f"QUEUE 25c L-more: queue ended but runs without a final evaluation: {left}. L-A is not read yet; L-full (25b) starts anyway.")
+        git_push([REPO / "reports/twin-adapt/STATUS.md", REP / "Lmore_interim.md", REP / "Lmore"], "L-more: queue ended, runs missing")
+        return
+    final(); t, R, _ = tables(True); a, g = R["L-A"], R["guard"]
+    m = lambda n, s: t[(t.arm == n) & (t.seed == s)]  # noqa: E731
+    status_line(f"QUEUE 25c SUMMARY, L-more (reports/positions/Lmore.md): L-A {a['verdict']}. Mean r L-more minus E1 L: " + ", ".join(f"s{s} {v:+.3f}" for s, v in a["mean_r_difference_per_seed"].items()) + f", mean {a['mean_difference']:+.3f} (needed >= +0.10, positive in both). "
+                "Per seed (12 units, step 5000, held-out measured ID RIRs, SNR 20 dB): " + "; ".join(f"s{s} mean r L-more {m('lmore', s).r.mean():+.3f}, E1 L {m('L', s).r.mean():+.3f}, E1 D {m('D', s).r.mean():+.3f}" for s in SEEDS)
+                + f". Units correct {a['units_correct']['lmore']}/24 vs E1 L {a['units_correct']['L']}/24; reversals {a['reversals']['lmore']} vs {a['reversals']['L']}. Guard: {g['verdict']}, {g['range'][0]:.2f}-{g['range'][1]:.2f} (limit {GUARD}). Continuing with 25b (L-full).")
+    git_push([REPO / "reports/twin-adapt/STATUS.md", REP / "Lmore_interim.md", REP / "Lmore.md", REP / "Lmore"], f"L-more done: L-A {a['verdict']}")
+
+
 def report(k, s):
     from eval_distill import git_push, status_line
     for st in (EVERY, STEPS):
@@ -171,4 +187,4 @@ def queue():
 
 
 if __name__ == "__main__":
-    {"queue": queue, "tables": lambda: tables(), "final": final}[sys.argv[1]]()
+    {"queue": queue, "tables": lambda: tables(), "final": final, "publish": publish}[sys.argv[1]]()
