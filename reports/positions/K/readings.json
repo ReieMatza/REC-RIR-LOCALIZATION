@@ -1,4 +1,18 @@
 {
+ "K-A": {
+  "verdict": "UNCLEAR",
+  "mean_r": {
+   "k3": 0.352775943076627,
+   "k4": 0.4566198378561738,
+   "all": 0.4510070877756535
+  },
+  "units_correct": {
+   "k3": 9,
+   "k4": 8,
+   "all": 9
+  },
+  "all_minus_k3": 0.0982311446990265
+ },
  "guard": {
   "verdict": "ALL RUNS WITHIN THE GUARD",
   "limit": 21.56,
