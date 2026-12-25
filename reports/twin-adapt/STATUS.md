@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-25T04:47Z K k3 f4 seed 2024 (held out S3+S6) step 5000: A0 correct, r +0.36 (E1 D +0.58), raw 22.1 (E1 D 22.6); A1 correct, r +0.03 (E1 D -0.05), raw 43.1 (E1 D 46.9); memo raw 22.8; guard 19.25 (limit 21.56).
 - 2026-12-25T02:49Z K k3 f3 seed 2024 (held out S1+S2) step 5000: A0 correct, r +0.39 (E1 D +0.71), raw 30.2 (E1 D 19.5); A1 correct, r +0.70 (E1 D +0.73), raw 62.0 (E1 D 56.6); memo raw 26.1; guard 18.98 (limit 21.56).
 - 2026-12-25T00:47Z K k3 f2 seed 2024 (held out S0+S2) step 5000: A0 correct, r +0.99 (E1 D +0.94), raw 22.1 (E1 D 27.1); A1 NOT correct, r -0.65 (E1 D -0.72), raw 58.3 (E1 D 62.2); memo raw 19.2; guard 19.44 (limit 21.56).
 - 2026-12-24T22:45Z K k3 f1 seed 2024 (held out S0+S1) step 5000: A0 correct, r +0.80 (E1 D +0.75), raw 35.5 (E1 D 44.9); A1 correct, r +0.87 (E1 D +0.81), raw 35.2 (E1 D 40.0); memo raw 22.5; guard 18.99 (limit 21.56).
