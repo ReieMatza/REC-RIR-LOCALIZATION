@@ -325,7 +325,7 @@ Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-few
 `run_k.sh` from starting L-full, or K, by itself:** run the items in this order.
 Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
 
-## 25a. TG: training-pair gap check (evaluation only; alongside item 25)
+## 25a. TG: training-pair gap check (evaluation only; alongside item 25) — RUNNING (started 2026-12-25)
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25, section TG. No training.
 - Run it now, between K runs or sharing the GPU, without delaying K by more than about an hour.
