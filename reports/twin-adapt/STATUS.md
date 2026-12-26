@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-26T20:39Z L-full f5 seed 2025 (held out S3+S7) step 5000: A0 NOT correct, r -0.87 (L +0.11, D +0.72), raw 53.5; A1 NOT correct, r -0.88 (L -0.24, D +0.51), raw 49.3; held-out gap L_trunk/L_emb/L_KL 0.993/9.298/7.387; memo raw 2.3; synthetic guard 18.86.
 - 2026-12-26T20:10Z QUEUE 25c SUMMARY, L-more (reports/positions/Lmore.md): L-A NOT SHOWN. Mean r L-more minus E1 L: s2024 +0.181, s2025 -0.039, mean +0.071 (needed >= +0.10, positive in both). Per seed (12 units, step 5000, held-out measured ID RIRs, SNR 20 dB): s2024 mean r L-more +0.284, E1 L +0.103, E1 D +0.451; s2025 mean r L-more +0.154, E1 L +0.193, E1 D +0.388. Units correct 15/24 vs E1 L 14/24; reversals 4 vs 7. Guard: ALL RUNS WITHIN THE GUARD, 17.41-18.82 (limit 21.56). Continuing with 25b (L-full).
 - 2026-12-26T20:09Z L-more f6 seed 2025 (held out S6+S7) step 5000: A0 correct, r +0.35 (E1 L -0.86), raw 31.1 (E1 L 46.5); A1 NOT correct, r -0.20 (E1 L +0.54), raw 38.7 (E1 L 34.3); memo raw 6.6; guard 17.88 (limit 21.56).
 - 2026-12-26T18:50Z L-more f5 seed 2025 (held out S3+S7) step 5000: A0 correct, r +0.54 (E1 L +0.11), raw 33.9 (E1 L 40.5); A1 NOT correct, r -0.51 (E1 L -0.24), raw 22.7 (E1 L 22.5); memo raw 7.6; guard 17.90 (limit 21.56).
