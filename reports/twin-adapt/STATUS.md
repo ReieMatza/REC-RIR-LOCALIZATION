@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-26T11:14Z L-more f1 seed 2025 (held out S0+S1) step 5000: A0 NOT correct, r -0.39 (E1 L -0.07), raw 66.5 (E1 L 66.3); A1 NOT correct, r -0.65 (E1 L +0.37), raw 80.1 (E1 L 67.0); memo raw 6.6; guard 18.58 (limit 21.56).
 - 2026-12-26T09:19Z L-more f6 seed 2024 (held out S6+S7) step 5000: A0 correct, r +0.51 (E1 L -0.97), raw 30.3 (E1 L 47.0); A1 NOT correct, r +0.16 (E1 L +0.33), raw 38.7 (E1 L 37.8); memo raw 6.2; guard 18.54 (limit 21.56).
 - 2026-12-26T07:32Z L-more f5 seed 2024 (held out S3+S7) step 5000: A0 correct, r +0.31 (E1 L +0.81), raw 40.2 (E1 L 31.1); A1 NOT correct, r -0.50 (E1 L -0.54), raw 21.7 (E1 L 28.3); memo raw 7.1; guard 18.58 (limit 21.56).
 - 2026-12-26T05:48Z L-more f4 seed 2024 (held out S3+S6) step 5000: A0 correct, r +0.43 (E1 L +0.86), raw 24.4 (E1 L 18.3); A1 NOT correct, r -0.85 (E1 L -0.86), raw 34.0 (E1 L 40.2); memo raw 5.5; guard 18.15 (limit 21.56).
