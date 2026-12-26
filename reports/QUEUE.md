@@ -332,7 +332,7 @@ Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25, section
 - Include every k = 3 fold that is finished by then.
 - Write `reports/positions/TG.md` with the reading at the top, add a STATUS line and push.
 
-## 25c. L-more (after item 25, before item 25b) — RUNNING (started 2026-12-25)
+## 25c. L-more (after item 25, before item 25b) — DONE (2026-12-26, commit c621584; L-A NOT SHOWN, reports/positions/Lmore.md)
 
 **Author, 2026-12-25:** skip the remaining K runs and start L-more now, so that L-full has more time before RunAI closes on Thursday 2026-12-31.
 
@@ -342,7 +342,7 @@ top. STATUS summary, push, then item 25b.
 
 **Order from here: 25 (with 25a alongside) → 25c → 25b → 26.**
 
-## 25b. Resume L-full (after item 25c)
+## 25b. Resume L-full (after item 25c) — RUNNING (since 2026-12-26 20:10Z)
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation (8 runs left: seed 2025 folds 1, 2, 5, 6
 and seed 2026, unless the takeover check finds more finished). About 2.5 h per run on one GPU. Same rules as item 16.
