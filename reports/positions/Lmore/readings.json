@@ -1,0 +1,11 @@
+{
+ "guard": {
+  "verdict": "ALL RUNS WITHIN THE GUARD",
+  "limit": 21.56,
+  "range": [
+   18.81999969482422,
+   18.81999969482422
+  ],
+  "outside": []
+ }
+}
