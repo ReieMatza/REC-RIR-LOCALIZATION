@@ -1,4 +1,3 @@
-# L-more (interim)
 
 Held-out measured ID RIRs, clamped metadata, 20 clips per RIR, SNR 20 dB, evaluation seed 42; judged at step 5 000. Memorisation: the fold's E1 (G1) training pairs, 5 clips.
 
