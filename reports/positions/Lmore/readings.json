@@ -1,4 +1,20 @@
 {
+ "L-A": {
+  "verdict": "NOT SHOWN",
+  "mean_r_difference_per_seed": {
+   "2024": 0.18105900568451,
+   "2025": -0.039163742904743115
+  },
+  "mean_difference": 0.07094763138988344,
+  "units_correct": {
+   "lmore": 15,
+   "L": 14
+  },
+  "reversals": {
+   "lmore": 4,
+   "L": 7
+  }
+ },
  "guard": {
   "verdict": "ALL RUNS WITHIN THE GUARD",
   "limit": 21.56,
