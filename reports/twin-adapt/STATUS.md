@@ -1,5 +1,6 @@
 # Twin-adapt STATUS (newest first)
 
+- 2026-12-27T05:24Z L-full f4 seed 2026 (held out S3+S6) step 5000: A0 correct, r +0.87 (L +0.88, D +0.63), raw 16.2; A1 NOT correct, r -0.80 (L -0.85, D -0.04), raw 46.1; held-out gap L_trunk/L_emb/L_KL 1.073/6.388/4.233; memo raw 2.2; synthetic guard 18.31.
 - 2026-12-27T03:38Z L-full f3 seed 2026 (held out S1+S2) step 5000: A0 correct, r +0.91 (L +0.93, D +0.71), raw 17.2; A1 correct, r +0.83 (L +0.81, D +0.82), raw 40.5; held-out gap L_trunk/L_emb/L_KL 0.745/4.198/3.415; memo raw 2.3; synthetic guard 19.36.
 - 2026-12-27T01:45Z L-full f2 seed 2026 (held out S0+S2) step 5000: A0 correct, r +0.98 (L +0.96, D +0.93), raw 27.2; A1 NOT correct, r -0.67 (L -0.45, D -0.65), raw 47.5; held-out gap L_trunk/L_emb/L_KL 0.739/6.362/3.496; memo raw 1.9; synthetic guard 18.86.
 - 2026-12-26T23:55Z L-full f1 seed 2026 (held out S0+S1) step 5000: A0 NOT correct, r -0.32 (L -0.57, D +0.78), raw 71.2; A1 correct, r +0.36 (L +0.08, D +0.88), raw 64.7; held-out gap L_trunk/L_emb/L_KL 0.687/4.898/6.007; memo raw 2.0; synthetic guard 17.71.
