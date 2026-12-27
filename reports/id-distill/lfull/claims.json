@@ -1,3 +1,37 @@
 {
- "complete": false
+ "complete": true,
+ "F-A": {
+  "verdict": "NEITHER BETTER",
+  "units_L-FULL_higher": 6,
+  "units_L_higher": 6,
+  "mean_difference": -0.18909073115102057
+ },
+ "F-B": {
+  "verdict": "NEITHER BETTER",
+  "units_L-FULL_higher": 5,
+  "units_D_higher": 7,
+  "mean_difference": -0.48430673993691503
+ },
+ "F-C": {
+  "verdict": "L-FULL REVERSES MORE",
+  "reversals_Lfull": {
+   "2024": 5,
+   "2025": 5,
+   "2026": 5
+  },
+  "reversals_L": {
+   "2024": 5,
+   "2025": 2,
+   "2026": 3
+  },
+  "total_Lfull": 15,
+  "total_L": 10
+ },
+ "F-D": {
+  "verdict": "ALL RUNS WITHIN THE GUARD",
+  "limit": 21.26300048828125,
+  "min": 17.70800018310547,
+  "max": 19.48699951171875,
+  "failing": {}
+ }
 }
