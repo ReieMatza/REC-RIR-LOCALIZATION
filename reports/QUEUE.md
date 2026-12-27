@@ -325,7 +325,7 @@ Same plan, stage K: K-more seed 2024 (with the HT twins of item 24b), then K-few
 `run_k.sh` from starting L-full, or K, by itself:** run the items in this order.
 Record `K_subsets.json` before any run. Then write `reports/positions/K.md` with K-A, K-B and the guard at the top.
 
-## 25a. TG: training-pair gap check (evaluation only; alongside item 25) — READING DONE (2026-12-25, FLOOR, reports/positions/TG.md); K-more G2 and k = 3 fold 6 is added, K-more G2 follows after L-full
+## 25a. TG: training-pair gap check (evaluation only; alongside item 25) — DONE (2026-12-25, FLOOR, reports/positions/TG.md; K-more G2 added 2026-12-27)
 
 Plan `reports/positions/EXPERIMENTS_POSITIONS.md`, amendment 2026-12-25, section TG. No training.
 - Run it now, between K runs or sharing the GPU, without delaying K by more than about an hour.
@@ -347,7 +347,7 @@ top. STATUS summary, push, then item 25b.
 Continue item 16 from the first L-full run that has no step-5000 evaluation (8 runs left: seed 2025 folds 1, 2, 5, 6
 and seed 2026, unless the takeover check finds more finished). About 2.5 h per run on one GPU. Same rules as item 16.
 
-## 26. Stop — SUMMARY WRITTEN (2026-12-27; top of STATUS); only the descriptive K-more G2 values of 25a are still being evaluated
+## 26. Stop — DONE (2026-12-27; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS and push:
 - claims F-A to F-D;
