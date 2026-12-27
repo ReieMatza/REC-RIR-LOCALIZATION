@@ -342,12 +342,12 @@ top. STATUS summary, push, then item 25b.
 
 **Order from here: 25 (with 25a alongside) → 25c → 25b → 26.**
 
-## 25b. Resume L-full (after item 25c) — RUNNING (since 2026-12-26 20:10Z)
+## 25b. Resume L-full (after item 25c) — DONE (2026-12-27; F-A and F-B NEITHER BETTER, F-C L-FULL REVERSES MORE, reports/id-distill/lfull.md)
 
 Continue item 16 from the first L-full run that has no step-5000 evaluation (8 runs left: seed 2025 folds 1, 2, 5, 6
 and seed 2026, unless the takeover check finds more finished). About 2.5 h per run on one GPU. Same rules as item 16.
 
-## 26. Stop
+## 26. Stop — SUMMARY WRITTEN (2026-12-27; top of STATUS); only the descriptive K-more G2 values of 25a are still being evaluated
 
 Write a short summary at the top of STATUS and push:
 - claims F-A to F-D;
