@@ -96,3 +96,65 @@ moves the error toward the measured error.
 Write `reports/soundspaces/SS2.md` with the reading at the top, then a STATUS summary. **Then stop.** What follows
 (synthetic distillation over many positions, or a more realistic training corpus) is decided by the planner and
 the author.
+
+## Amendment 2026-12-28 (evening): two follow-up checks, evaluation only
+
+SS2 found that SoundSpaces **without scattering** already doubles the error (68.3° against 32.2° on the HT twin), even
+though its early energies are the closest to measured we have had. Two explanations are tested, both without
+training.
+
+### W1. Is it the decay-time mismatch?
+
+The engine decays faster than the HT twins (median RT60 0.151 s against 0.221 s at the same absorption), while the
+model is told the twin's RT60. The B1 clamp (RT60 ≥ 0.2 s) prevents lowering the metadata, so the audio is matched
+to the metadata instead:
+
+- For each room configuration, scale the absorption coefficients of all six surfaces by one factor k, so that the
+  median EDC-based RT60 (as in SS1) of the SoundSpaces RIRs equals that of the configuration's HT twins within 5 %.
+  Search k on **10 RIRs per configuration**, then render all 685.
+- Rows: scattering **0** and **0.3**, the scaled reflection level of SS2, metadata as in SS2. Same evaluation, same
+  table format, next to the SS2 rows of the same scattering, the HT twin and measured. Report k per configuration and
+  the matched RT60.
+
+**Reading (fixed in advance)** at scattering 0. Let S_old = 68.3° (SS2) and S_new = the RT60-matched result.
+g = (S_old − S_new) / (S_old − T), with T = 32.2°.
+- **Explains:** g ≥ 0.6.
+- **Does not explain:** g ≤ 0.2.
+- Otherwise: **partial.**
+
+### W2. Does the model depend on the waveform of each reflection?
+
+Keep every reflection's arrival time and energy, and change only its waveform.
+
+- **Rebuild.** For each HT twin, compute the image sources of the HT shoebox (the generator's geometry and per-wall
+  reflection coefficients, β = √(1 − α)) that arrive within 50 ms after the direct sound. Render each one with the
+  generator's fractional-delay pulse (the same windowed sinc as gpuRIR), with amplitude Π β / distance. After 50 ms,
+  use the HT twin itself, with a 2 ms crossfade. Normalise as the HT twins.
+- **Rebuild control (must pass):** the locked model's raw error on the rebuild must be within 5° of the HT twin's
+  (32.2°). If not, write BLOCKED for W2 with the numbers and go to item 32.
+- **Variants.** Each changes the reflections only; the direct sound (±0.5 ms) is untouched. All random draws use
+  `numpy.random.default_rng(31)`, per RIR in a fixed order.
+  - **V1, random sign:** every reflection within 50 ms is multiplied by +1 or −1 at random.
+  - **V2, burst:** every reflection within 50 ms is replaced by a 0.5 ms Hann-windowed white-noise burst of the same
+    energy, centred at its arrival time.
+  - **V3, phase scramble:** the 0–50 ms part after the direct sound keeps its magnitude spectrum and gets a random
+    phase (2 ms crossfades at both ends).
+  - **V4, random sign, first 5 ms only:** V1 applied only to reflections arriving within 5 ms after the direct sound.
+- **Signal check:** the energy in 0–5 ms and 5–50 ms (full band and above 4 kHz) of every variant against the rebuild,
+  median over RIRs. V1, V2 and V4 must agree within 0.5 dB, which confirms that only the waveform changed.
+- **Evaluation:** the locked model, zero-shot, on the rebuild and V1–V4. Use the SS2 protocol and metadata (clamped,
+  as the HT twins), in one table with the HT twin and measured. Report raw, folded, distance, edge fraction,
+  within-microphone r and units correct, plus the per-cell table for the variant with the largest change.
+
+**Reading (fixed in advance).** For each variant, f = (S_v − R) / (M − R), where R = the rebuild and M = 81.1°
+(measured), all from the same evaluation run.
+- **Waveform-sensitive:** at least one variant has f ≥ 0.5.
+- **Insensitive:** all variants have f < 0.2.
+- Otherwise: **partial.**
+
+Report the edge fraction next to f. It shows whether the failure looks like the measured one (edge 0.71).
+
+### Report
+
+`reports/soundspaces/W.md`, with both readings at the top, then the tables. STATUS summary. **Then stop.** Whether a
+new model is trained with waveform randomization or several simulators is decided by the author and the co-author.

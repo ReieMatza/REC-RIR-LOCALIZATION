@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-28 10:30 Israel time (SoundSpaces reproduction test: items 27-29).
+the commit. Last updated by the planner: 2026-12-28 18:45 Israel time (W1 RT60-matched SoundSpaces, W2 reflection-waveform test: items 30-32).
 
 **Hardware note:** from 2026-12-24 a new worker with **one GPU**. Training runs one at a time, micro-batch 2 ×
 2-step accumulation = effective batch 4, as in E1 (raise the accumulation only if memory requires it, keeping
@@ -389,3 +389,31 @@ Then `reports/soundspaces/SS2.md` with the reading at the top.
 
 Write a short summary at the top of STATUS and push: the SS1 outcome (control, direct-only, speed) and the SS2 reading
 (f(c) and edge fraction per setting). Then stop.
+
+## Decision (planner and author, 2026-12-28 evening)
+
+SS2: SoundSpaces without scattering already doubles the error, so scattering is not supported as the cause, and the
+model may depend on how reflections are rendered. Two follow-up checks, **evaluation only, no training**: plan
+`reports/soundspaces/EXPERIMENTS_SOUNDSPACES.md`, amendment 2026-12-28 (evening).
+
+## 30. W1: RT60-matched SoundSpaces
+
+Plan section W1:
+- for each configuration, scale the absorption so that the SoundSpaces RT60 matches the HT twin's;
+- render scattering 0 and 0.3;
+- evaluate them;
+- apply reading g.
+
+## 31. W2: reflection-waveform test on the HT twins
+
+Plan section W2:
+- build the image-source rebuild and run its control, which must be within 5° of the HT twin (otherwise BLOCKED, go to
+  item 32);
+- run variants V1–V4 and the signal check;
+- evaluate them;
+- apply reading f.
+
+## 32. Stop
+
+Write `reports/soundspaces/W.md` with the W1 and W2 readings at the top, then a short summary at the top of STATUS.
+Push, then stop.
