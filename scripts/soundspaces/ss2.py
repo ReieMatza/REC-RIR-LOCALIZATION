@@ -62,7 +62,9 @@ def signal():
     import soundfile as sf
     from control import early
     ix = pd.read_csv("/storage/reie/data/id-distill-pairs/dechorate-HT/index.csv").set_index("rel"); g = pd.read_csv(DATA / "geometry.csv").set_index("rel")
-    res = {}
+    res, cache = {}, OUT / "signal.json"
+    if cache.exists():
+        return {k: np.array(v) for k, v in json.loads(cache.read_text()).items()}
     for r, root in ROOT.items():
         rows = []
         for q in g.index:
@@ -70,6 +72,7 @@ def signal():
             t = float(ix.p_meas[q]) if r == "meas" else float(np.linalg.norm(g.loc[q, ["sx", "sy", "sz"]].to_numpy(float) - g.loc[q, ["mx", "my", "mz"]].to_numpy(float)) / 343 * fs)
             rows.append((*early(h, t), *early(h, t, True)))
         res[r] = np.median(np.array(rows), 0)
+    cache.write_text(json.dumps({k: list(map(float, v)) for k, v in res.items()}))
     return res
 
 
@@ -92,7 +95,7 @@ def report():
         b = B[r]; o.append(f"| {LABEL[r]} | {b['raw_mae_deg']:.1f} | {b['fold_mae_deg']:.1f} | {b['dist_mae_m']:.2f} | {b['edge_fraction']:.2f} | {b['within_mic_r']:+.2f} | {U[r]} | {f'{f[r]:+.2f}' if r in SETS or r.endswith('_nocal') else '–'} |")
     big = max(sc, key=lambda r: abs(raw[r] - T))
     cell = {r: d.assign(e=(d.pred_angle_deg - d.gt_angle_deg).abs()).groupby(["array", "source"]).e.mean() for r, d in P.items()}
-    ed = {r: d.groupby(["array", "source"]).apply(lambda v: block(v)["edge_fraction"], include_groups=False) for r, d in P.items() if r in ("twin", "meas", big)}
+    ed = {r: {c: block(v)["edge_fraction"] for c, v in d.groupby(["array", "source"])} for r, d in P.items() if r in ("twin", "meas", big)}
     toward = {}
     o += ["", f"Raw error (°) per array × source; f and edge fraction for the setting with the largest change ({LABEL[big]}).\n",
           "| cell | HT twin | " + " | ".join(f"c = {SETS[r]:g}" for r in SETS) + " | measured | f, largest | edge twin / largest / measured | toward measured |", "|" + "---|" * 10]

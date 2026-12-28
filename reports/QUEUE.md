@@ -375,7 +375,7 @@ Plan section SS1:
 
 Then `reports/soundspaces/SS1.md`, a STATUS line and push.
 
-## 28. SS2: reproduction test (evaluation only) — RUNNING (since 2026-12-28 09:36Z)
+## 28. SS2: reproduction test (evaluation only) — READING DONE (2026-12-28; PARTIAL but CONTROL OFF, confounded; reports/soundspaces/SS2.md); four extra rows still running
 
 Plan section SS2:
 - render the 685 A0/A1 ID RIRs at scattering 0 (control), 0.1, 0.3 and 0.6;
