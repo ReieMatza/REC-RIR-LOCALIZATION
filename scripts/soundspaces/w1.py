@@ -3,6 +3,8 @@
 
   search   one factor k per room configuration on all six absorption coefficients (clipped at 1), so that the median T20-based RT60 (as in SS1) of 10 RIRs
            (rng 2024) at scattering 0 equals the median of the same 10 HT twins; bisection in log k. -> <DATA>/w1_k.json
+  refine   the configurations that miss 5 % over all their RIRs after "render": k from all RIRs of the configuration (secant steps in log k, from the
+           search value), then rendered again. Done before any W1 evaluation.
   render   all 685 RIRs at scattering 0 and 0.3 with that k (sets w1_s00, w1_s03); the RT60 check over all RIRs of a configuration (limit 5 %)
            is printed and stored. k is found at scattering 0 (the reading) and kept at 0.3, so that only scattering changes between the two rows.
 """
@@ -84,5 +86,26 @@ def main():
     print("ALL DONE")
 
 
+def refine():
+    recs, f = R.records(), DATA / "w1_k.json"; res = json.loads(f.read_text())
+    bad = [q for q, v in res.items() if abs(v["w1_s00"] / v["twin_all"] - 1) > .05]; print("refining", bad, flush=True)
+    with Pool(R.PROCS) as p:
+        for q in bad:
+            g, v = [r for r in recs if r["room"] == q], res[q]; v["search"] = dict(k=v["k"], w1_s00=v["w1_s00"], w1_s03=v["w1_s03"])
+            med = lambda k, s=0., d=0, n=None: float(np.median(p.map(one, [(r, k, s, d, n) for r in g], chunksize=2)))  # noqa: E731,B023
+            k, m, slope = v["k"], v["w1_s00"], -1.0
+            for it in range(5):
+                k2 = float(k * np.exp(np.log(v["twin_all"] / m) / slope)); m2 = med(k2)
+                if abs(np.log(k2 / k)) > 1e-3 and np.log(m2 / m) / np.log(k2 / k) < -.3:
+                    slope = float(np.log(m2 / m) / np.log(k2 / k))
+                k, m = k2, m2; print(q, it, f"k {k:.3f} {m / v['twin_all'] - 1:+.1%}", flush=True)
+                if abs(m / v["twin_all"] - 1) <= .02:
+                    break
+            v.update(k=k, w1_s00=med(k, n="w1_s00"), w1_s03=med(k, .3, 1, "w1_s03"))
+            print(q, "final", f"k {k:.3f} s00 {v['w1_s00'] / v['twin_all'] - 1:+.1%} s03 {v['w1_s03'] / v['twin_all'] - 1:+.1%}", flush=True)
+            f.write_text(json.dumps(res, indent=1))
+    print("REFINE DONE")
+
+
 if __name__ == "__main__":
-    main()
+    refine() if sys.argv[1:] == ["refine"] else main()

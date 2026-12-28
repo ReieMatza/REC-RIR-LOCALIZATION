@@ -396,7 +396,7 @@ SS2: SoundSpaces without scattering already doubles the error, so scattering is 
 model may depend on how reflections are rendered. Two follow-up checks, **evaluation only, no training**: plan
 `reports/soundspaces/EXPERIMENTS_SOUNDSPACES.md`, amendment 2026-12-28 (evening).
 
-## 30. W1: RT60-matched SoundSpaces
+## 30. W1: RT60-matched SoundSpaces — DONE (2026-12-28; PARTIAL, g 0.30; reports/soundspaces/W.md)
 
 Plan section W1:
 - for each configuration, scale the absorption so that the SoundSpaces RT60 matches the HT twin's;
@@ -404,7 +404,7 @@ Plan section W1:
 - evaluate them;
 - apply reading g.
 
-## 31. W2: reflection-waveform test on the HT twins
+## 31. W2: reflection-waveform test on the HT twins — DONE (2026-12-28; control OK, PARTIAL, largest f 0.33; reports/soundspaces/W.md)
 
 Plan section W2:
 - build the image-source rebuild and run its control, which must be within 5° of the HT twin (otherwise BLOCKED, go to
@@ -413,7 +413,7 @@ Plan section W2:
 - evaluate them;
 - apply reading f.
 
-## 32. Stop
+## 32. Stop — DONE (2026-12-28; summary at the top of STATUS)
 
 Write `reports/soundspaces/W.md` with the W1 and W2 readings at the top, then a short summary at the top of STATUS.
 Push, then stop.

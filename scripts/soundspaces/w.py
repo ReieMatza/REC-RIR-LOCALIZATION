@@ -14,6 +14,7 @@ Readings coded before any result, on the clip-level raw error:
 """
 import json
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -55,8 +56,11 @@ def report():
     from zeroshot import block
     REP.mkdir(parents=True, exist_ok=True)
     rows = ["twin", "meas", "s00", "s03", *V2, *W1]
-    P = {r: S.load(r) for r in rows if (S.OUT / r / "per_entry_preds.csv").exists()}
-    B, U = {r: block(d) for r, d in P.items()}, {r: S.units(r) for r in P}
+    rows = [r for r in rows if (S.OUT / r / "per_entry_preds.csv").exists()]
+    with Pool(len(rows)) as p:
+        a, u = p.map_async(S.load, rows, 1), p.map_async(S.units, rows, 1)
+        P, U = dict(zip(rows, a.get())), dict(zip(rows, u.get()))
+    B = {r: block(d) for r, d in P.items()}
     raw = {r: B[r]["raw_mae_deg"] for r in P}; T, M = raw["twin"], raw["meas"]
     sig = {**json.loads((S.OUT / "signal.json").read_text()), **json.loads((S.OUT / "w_signal.json").read_text())}
     cell = {r: d.assign(e=(d.pred_angle_deg - d.gt_angle_deg).abs()).groupby(["array", "source"]).e.mean() for r, d in P.items()}
