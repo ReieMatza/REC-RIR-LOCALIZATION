@@ -364,7 +364,7 @@ The positions track is closed: K-A unclear, K-B and L-A not shown, and TG reads 
 The next question is whether a simulator with scattering and diffraction (SoundSpaces 2.0) reproduces the measured
 failure. Plan: `reports/soundspaces/EXPERIMENTS_SOUNDSPACES.md`. **No training in items 27–29.**
 
-## 27. SS1: SoundSpaces feasibility (CPU, no model)
+## 27. SS1: SoundSpaces feasibility (CPU, no model) — RUNNING (since 2026-12-28 09:05Z)
 
 Plan section SS1:
 - install in a separate environment;
