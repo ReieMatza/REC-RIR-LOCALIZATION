@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-25 08:10 Israel time (25a training-pair gap check alongside K; 25c L-more after K, before L-full).
+the commit. Last updated by the planner: 2026-12-28 10:30 Israel time (SoundSpaces reproduction test: items 27-29).
 
 **Hardware note:** from 2026-12-24 a new worker with **one GPU**. Training runs one at a time, micro-batch 2 ×
 2-step accumulation = effective batch 4, as in E1 (raise the accumulation only if memory requires it, keeping
@@ -357,3 +357,35 @@ Write a short summary at the top of STATUS and push:
 Also repeat the summary of item 21 (G-A, G-B) in one line. Also add one line each for items 24 (D0, new kept geometries), 25 (K-A, K-B, next step from the plan's table), 25a (TG reading, R) and 25c (L-A). Then stop.
 
 **After item 25, push the K summary at the top of STATUS before starting 25b.** The planner reads it then.
+
+## Decision (planner and author, 2026-12-28)
+
+The positions track is closed: K-A unclear, K-B and L-A not shown, and TG reads FLOOR. **No D-big run** on the P0 data.
+The next question is whether a simulator with scattering and diffraction (SoundSpaces 2.0) reproduces the measured
+failure. Plan: `reports/soundspaces/EXPERIMENTS_SOUNDSPACES.md`. **No training in items 27–29.**
+
+## 27. SS1: SoundSpaces feasibility (CPU, no model)
+
+Plan section SS1:
+- install in a separate environment;
+- build the dEchorate shoebox at the HT height with the HT twin absorption;
+- run the control against 50 HT twins (BLOCKED and stop if the arrivals disagree);
+- check whether direct-path-only rendering is possible;
+- measure the speed.
+
+Then `reports/soundspaces/SS1.md`, a STATUS line and push.
+
+## 28. SS2: reproduction test (evaluation only)
+
+Plan section SS2:
+- render the 685 A0/A1 ID RIRs at scattering 0 (control), 0.1, 0.3 and 0.6;
+- run the locked model zero-shot on each, with the HT twin and measured rows in the same table;
+- run the signal check;
+- compute the fixed reading f(c) = (S − T) / (M − T).
+
+Then `reports/soundspaces/SS2.md` with the reading at the top.
+
+## 29. Stop
+
+Write a short summary at the top of STATUS and push: the SS1 outcome (control, direct-only, speed) and the SS2 reading
+(f(c) and edge fraction per setting). Then stop.
