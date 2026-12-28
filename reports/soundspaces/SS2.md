@@ -20,7 +20,7 @@ Raw error T = 32.2° (HT twin), M = 81.1° (measured).
 The best f above c = 0 is 0.70 (needed ≥ 0.6), but its edge fraction is 0.11 (needed ≥ 0.4), which is the plan's "partial".
 
 **What this does and does not say:**
-- **It does not support scattering as the cause.** The error is largest with no scattering at all and falls steadily as scattering increases (68 → 67 → 60 → 54°). Without the control the partial reading would look like evidence
+- **It does not support scattering as the cause.** The error is largest with no scattering at all and falls as scattering increases (68 → 67 → 60 → 54°); at the engine's own reflection level it stays flat (56–58°, extra rows). Without the control the partial reading would look like evidence
   for scattering; it is not.
 - **Something else in the engine breaks the model.** Same room, positions and wall absorption as the HT twins, no scattering, no diffraction, and the error doubles. SS1 lists known differences: faster decay (RT60 0.15 s
   against 0.22 s, while the model is told the twin's RT60) and 1–2 dB less energy after the direct sound. In addition, in the single-wall tests the engine drew a reflection as a short burst whose sign can be negative, where gpuRIR
@@ -40,11 +40,15 @@ Raw, folded and distance errors are clip-level means; edge fraction and within-m
 | SoundSpaces, scattering 0.3 | 60.2 | 27.2 | 0.62 | 0.05 | +0.03 | 8 | +0.57 |
 | SoundSpaces, scattering 0.6 | 54.1 | 23.9 | 0.63 | 0.03 | -0.02 | 8 | +0.45 |
 | measured (clamped metadata) | 81.1 | 40.3 | 0.95 | 0.71 | +0.03 | 3 | – |
+| SoundSpaces, scattering 0 (control), engine's own reflection level | 55.7 | 28.1 | 0.85 | 0.07 | -0.00 | 8 | +0.48 |
+| SoundSpaces, scattering 0.1, engine's own reflection level | 55.5 | 28.4 | 0.87 | 0.07 | -0.00 | 9 | +0.48 |
+| SoundSpaces, scattering 0.3, engine's own reflection level | 55.8 | 27.6 | 0.97 | 0.04 | -0.09 | 9 | +0.48 |
+| SoundSpaces, scattering 0.6, engine's own reflection level | 57.6 | 30.0 | 1.09 | 0.02 | -0.18 | 8 | +0.52 |
 
 - **Units correct** are E1's 12 units (fold × array, both held-out sources in the right order at most microphone positions). A single array × source cell, as the plan words it, has no order to judge.
 - **Check:** the twin and measured rows were rerun here and give the stored stage 1b / 1c predictions (99.96 % and 100 % identical clips). The 21.5° quoted in the plan is the HT twin without S8.
 - **Without S8** (extra): twin 21.5°, measured 71.2°, c = 0 / 0.1 / 0.3 / 0.6: 55.9 / 54.3 / 46.6 / 40.0°, so f = 0.69 / 0.66 / 0.51 / 0.37. Same picture.
-- **Extra rows.** The four extra rows (the engine's own reflection level) are still being evaluated.
+- **Extra rows.** With the engine's own reflection level (no 1/√π factor) the control is off as well (55.7°, 23.5° above the twin) and scattering changes almost nothing (55.5–57.6°, f 0.48–0.52, edge fraction ≤ 0.07). The plan's rule would again give "partial" with the control off, so the conclusion does not depend on the scaling. The fall of the error with scattering does: it appears only with the scaled level.
 
 ## Per cell
 
@@ -92,4 +96,4 @@ The energies are not what separates the rows: the setting closest to the measure
 
 ## Reproduce
 
-`scripts/soundspaces/render.py s00 s01 s03 s06` (SoundSpaces venv), `ss2.py run <rows>`, `ss2.py report`, `ss2_report.py` (project venv). Predictions: `/storage/reie/experiments/soundspaces/ss2/`. Metrics: `SS2/metrics.json`.
+`scripts/soundspaces/render.py s00 s01 s03 s06` (SoundSpaces venv), `ss2.py run <rows>`, `ss2.py report`, `ss2_report.py reports/soundspaces/SS2/extra_rows.txt` (project venv). Predictions: `/storage/reie/experiments/soundspaces/ss2/`. Metrics: `SS2/metrics.json`.

@@ -8,6 +8,10 @@ READING: PARTIAL; control OFF (|S(0) - T| = 36.1°, edge difference 0.16); best 
 | SoundSpaces, scattering 0.3 | 60.2 | 27.2 | 0.62 | 0.05 | +0.03 | 8 | +0.57 |
 | SoundSpaces, scattering 0.6 | 54.1 | 23.9 | 0.63 | 0.03 | -0.02 | 8 | +0.45 |
 | measured (clamped metadata) | 81.1 | 40.3 | 0.95 | 0.71 | +0.03 | 3 | – |
+| SoundSpaces, scattering 0 (control), engine's own reflection level | 55.7 | 28.1 | 0.85 | 0.07 | -0.00 | 8 | +0.48 |
+| SoundSpaces, scattering 0.1, engine's own reflection level | 55.5 | 28.4 | 0.87 | 0.07 | -0.00 | 9 | +0.48 |
+| SoundSpaces, scattering 0.3, engine's own reflection level | 55.8 | 27.6 | 0.97 | 0.04 | -0.09 | 9 | +0.48 |
+| SoundSpaces, scattering 0.6, engine's own reflection level | 57.6 | 30.0 | 1.09 | 0.02 | -0.18 | 8 | +0.52 |
 
 Raw error (°) per array × source; f and edge fraction for the setting with the largest change (SoundSpaces, scattering 0.1).
 

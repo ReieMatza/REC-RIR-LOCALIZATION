@@ -375,7 +375,7 @@ Plan section SS1:
 
 Then `reports/soundspaces/SS1.md`, a STATUS line and push.
 
-## 28. SS2: reproduction test (evaluation only) — READING DONE (2026-12-28; PARTIAL but CONTROL OFF, confounded; reports/soundspaces/SS2.md); four extra rows still running
+## 28. SS2: reproduction test (evaluation only) — DONE (2026-12-28; PARTIAL but CONTROL OFF, confounded; reports/soundspaces/SS2.md)
 
 Plan section SS2:
 - render the 685 A0/A1 ID RIRs at scattering 0 (control), 0.1, 0.3 and 0.6;
@@ -385,7 +385,7 @@ Plan section SS2:
 
 Then `reports/soundspaces/SS2.md` with the reading at the top.
 
-## 29. Stop
+## 29. Stop — DONE (2026-12-28; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS and push: the SS1 outcome (control, direct-only, speed) and the SS2 reading
 (f(c) and edge fraction per setting). Then stop.

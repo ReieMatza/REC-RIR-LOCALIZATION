@@ -29,7 +29,7 @@ Raw error T = 32.2° (HT twin), M = 81.1° (measured).
 The best f above c = 0 is 0.70 (needed ≥ 0.6), but its edge fraction is 0.11 (needed ≥ 0.4), which is the plan's "partial".
 
 **What this does and does not say:**
-- **It does not support scattering as the cause.** The error is largest with no scattering at all and falls steadily as scattering increases (68 → 67 → 60 → 54°). Without the control the partial reading would look like evidence
+- **It does not support scattering as the cause.** The error is largest with no scattering at all and falls as scattering increases (68 → 67 → 60 → 54°); at the engine's own reflection level it stays flat (56–58°, extra rows). Without the control the partial reading would look like evidence
   for scattering; it is not.
 - **Something else in the engine breaks the model.** Same room, positions and wall absorption as the HT twins, no scattering, no diffraction, and the error doubles. SS1 lists known differences: faster decay (RT60 0.15 s
   against 0.22 s, while the model is told the twin's RT60) and 1–2 dB less energy after the direct sound. In addition, in the single-wall tests the engine drew a reflection as a short burst whose sign can be negative, where gpuRIR
@@ -62,5 +62,5 @@ The energies are not what separates the rows: the setting closest to the measure
 
 ## Reproduce
 
-`scripts/soundspaces/render.py s00 s01 s03 s06` (SoundSpaces venv), `ss2.py run <rows>`, `ss2.py report`, `ss2_report.py` (project venv). Predictions: `/storage/reie/experiments/soundspaces/ss2/`. Metrics: `SS2/metrics.json`.
+`scripts/soundspaces/render.py s00 s01 s03 s06` (SoundSpaces venv), `ss2.py run <rows>`, `ss2.py report`, `ss2_report.py reports/soundspaces/SS2/extra_rows.txt` (project venv). Predictions: `/storage/reie/experiments/soundspaces/ss2/`. Metrics: `SS2/metrics.json`.
 """)
