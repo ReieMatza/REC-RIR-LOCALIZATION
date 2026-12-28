@@ -364,7 +364,7 @@ The positions track is closed: K-A unclear, K-B and L-A not shown, and TG reads 
 The next question is whether a simulator with scattering and diffraction (SoundSpaces 2.0) reproduces the measured
 failure. Plan: `reports/soundspaces/EXPERIMENTS_SOUNDSPACES.md`. **No training in items 27–29.**
 
-## 27. SS1: SoundSpaces feasibility (CPU, no model) — RUNNING (since 2026-12-28 09:05Z)
+## 27. SS1: SoundSpaces feasibility (CPU, no model) — DONE (2026-12-28; control PASS after a speed-of-sound correction, FAIL as delivered; reports/soundspaces/SS1.md)
 
 Plan section SS1:
 - install in a separate environment;
@@ -375,7 +375,7 @@ Plan section SS1:
 
 Then `reports/soundspaces/SS1.md`, a STATUS line and push.
 
-## 28. SS2: reproduction test (evaluation only)
+## 28. SS2: reproduction test (evaluation only) — RUNNING (since 2026-12-28 09:36Z)
 
 Plan section SS2:
 - render the 685 A0/A1 ID RIRs at scattering 0 (control), 0.1, 0.3 and 0.6;
