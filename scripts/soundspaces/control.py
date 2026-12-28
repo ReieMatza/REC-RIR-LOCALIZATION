@@ -13,38 +13,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import soundfile as sf
-from scipy.signal import butter, resample_poly, sosfiltfilt
+from scipy.signal import butter, sosfiltfilt
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rirstats import arrival, early, edc, t20  # noqa: E402
 DATA, HT = Path("/storage/reie/data/soundspaces"), Path("/storage/reie/experiments/id-distill/stage1b/twins/HT")
 REP = REPO / "reports/soundspaces/SS1"
 FS, C, TOL = 16000, 343.0, .25
 SURF = ("x min", "x max", "y min", "y max", "z min", "z max")
-
-
-def arrival(h):
-    return np.abs(resample_poly(h, 8, 1)).argmax() / (8 * FS) * 1e3
-
-
-def early(h, t0, hp=False):
-    """Energies relative to the direct sound (dB); t0 = direct time in samples."""
-    if hp:
-        h = sosfiltfilt(butter(6, 4000, "high", fs=FS, output="sos"), h)
-    i = lambda ms: int(round(t0 + ms * FS / 1e3))  # noqa: E731
-    e = lambda a, b: float((h[max(0, i(a)):max(0, i(b))] ** 2).sum())  # noqa: E731
-    d = e(-.5, .5)
-    return 10 * np.log10(e(.5, 5) / d), 10 * np.log10(e(5, 50) / d)
-
-
-def edc(h):
-    c = np.cumsum((h ** 2)[::-1])[::-1]
-    return 10 * np.log10(np.maximum(c / c[0], 1e-12))
-
-
-def t20(h, t0):
-    e = edc(h[int(max(0, t0 - 8)):]); a, b = np.argmax(e <= -5), np.argmax(e <= -25)
-    p = np.polyfit(np.arange(a, b) / FS, e[a:b], 1)
-    return -60 / p[0]
 
 
 def images(r, n=48):

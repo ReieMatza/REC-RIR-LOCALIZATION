@@ -32,8 +32,8 @@ The best f above c = 0 is 0.70 (needed ≥ 0.6), but its edge fraction is 0.11 (
 - **It does not support scattering as the cause.** The error is largest with no scattering at all and falls as scattering increases (68 → 67 → 60 → 54°); at the engine's own reflection level it stays flat (56–58°, extra rows). Without the control the partial reading would look like evidence
   for scattering; it is not.
 - **Something else in the engine breaks the model.** Same room, positions and wall absorption as the HT twins, no scattering, no diffraction, and the error doubles. SS1 lists known differences: faster decay (RT60 0.15 s
-  against 0.22 s, while the model is told the twin's RT60) and 1–2 dB less energy after the direct sound. In addition, in the single-wall tests the engine drew a reflection as a short burst whose sign can be negative, where gpuRIR
-  gives one clean positive pulse. Which of these matters was not tested.
+  against 0.22 s, while the model is told the twin's RT60) and 1–2 dB less energy after the direct sound. In addition, in the single-wall tests the engine drew a reflection as a short burst whose sign does not follow the number of
+  bounces, where gpuRIR gives one clean pulse whose sign flips at every bounce (corrected 2026-12-28 evening: an earlier version said "positive pulse"). Which of these matters was not tested.
 - **The failure looks different from the measured one.** On measured RIRs 71 % of predictions sit at the edges (0° or 180°); on SoundSpaces 3–20 %. Within-microphone r is lost in both (about 0).
 
 ## Main table

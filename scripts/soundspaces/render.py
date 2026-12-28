@@ -39,6 +39,11 @@ SETS = {"s00": (0., 0), "s01": (.1, 1), "s03": (.3, 1), "s06": (.6, 1)}
 THREADS, PROCS = 4, 12
 
 
+def records():
+    text = ("rel", "room", "array", "mic", "source", "control")
+    return [{k: v if k in text else float(v) for k, v in r.items()} for r in csv.DictReader(open(DATA / "geometry.csv"))]
+
+
 def parts(r, scat, diffraction, alpha=None, threads=THREADS, rays=RAYS):
     """Direct and indirect part (engine scale) at 16 kHz, length n_twin."""
     L, s, m = (r["Lx"], r["Ly"], r["Lz"]), (r["sx"], r["sy"], r["sz"]), (r["mx"], r["my"], r["mz"])
@@ -95,8 +100,7 @@ def speed(g):
 
 
 if __name__ == "__main__":
-    text = ("rel", "room", "array", "mic", "source", "control")
-    recs = [{k: v if k in text else float(v) for k, v in r.items()} for r in csv.DictReader(open(DATA / "geometry.csv"))]
+    recs = records()
     t0 = time.time()
     for c in sys.argv[1:]:
         if c == "speed":
