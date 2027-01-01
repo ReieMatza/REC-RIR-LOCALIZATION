@@ -21,7 +21,39 @@ ROOT = {**{r: S.ROOT[r] for r in ("meas", "twin", "w1_s00", "w1_s03")}, "std748"
 NRIR = {"std748": 748}
 
 
+def pipe_loader():
+    """eval_but's DataLoader with arrays sent through pipes: same items, order and batches; /dev/shm is 64 MB here and several jobs share it."""
+    import numpy as np
+    import torch
+    import scripts.eval_but as eb
+    from torch.utils.data import DataLoader
+
+    class Pipe(DataLoader):
+        def __init__(self, *a, **k):
+            super().__init__(*a, collate_fn=_np_collate, **{**k, "pin_memory": False})
+
+        def __iter__(self):
+            for b in super().__iter__():
+                yield [torch.from_numpy(x) if isinstance(x, np.ndarray) else x for x in b]
+    eb.DataLoader = Pipe
+
+
+def _np_collate(batch):
+    import numpy as np
+    import torch
+    out = []
+    for c in zip(*batch):
+        if torch.is_tensor(c[0]):
+            out.append(np.stack([x.numpy() for x in c]))
+        elif isinstance(c[0], (int, float, np.number)):
+            out.append(np.array(c, dtype=np.float64 if isinstance(c[0], float) else None))
+        else:
+            out.append(list(c))
+    return out
+
+
 def run(model, rows):
+    pipe_loader()
     from big_eval import dech
     from eval_distill import synth
     for r in rows:

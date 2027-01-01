@@ -1,0 +1,25 @@
+{
+ "n": 100,
+ "rng": 102,
+ "T20_over_label": {
+  "q25": 1.0331234747829834,
+  "median": 1.1042975125796985,
+  "q75": 1.1281949386939871
+ },
+ "T20_over_label_locked_same_geometries": {
+  "q25": 1.000537279629154,
+  "median": 1.1315183548425076,
+  "q75": 1.3736187600192928
+ },
+ "direct_lag_ms": {
+  "max_abs": 0.13503547839469832,
+  "n_over_0p25": 0
+ },
+ "direct_lag_ms_locked": 0.004926421836980666,
+ "all_20000": {
+  "max_abs_lag_ms_sample_grid": 0.18225633846627431,
+  "n_over_0p25": 0,
+  "all_finite_and_peak_1": true
+ },
+ "files_GB": 0.563158383
+}

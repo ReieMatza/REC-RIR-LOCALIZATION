@@ -425,7 +425,7 @@ collapse. The author asks for the direct test: fine-tune the **full** model with
 check measured dEchorate. Plan: `reports/soundspaces/EXPERIMENTS_SS_FINETUNE.md`. **This is training listed by the
 planner and the author.** The locked model stays untouched; the fine-tunes are new checkpoints.
 
-## 33. F0: storage list and the SoundSpaces corpus (CPU)
+## 33. F0: storage list and the SoundSpaces corpus (CPU) — DONE (2027-01-01; checks passed, 0.56 GB; reports/soundspaces/F0.md, F0_storage.md)
 
 Plan section F0:
 - list the large folders for the author (**delete nothing**);
