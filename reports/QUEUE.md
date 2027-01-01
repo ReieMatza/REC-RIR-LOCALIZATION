@@ -1,7 +1,7 @@
 # Work queue
 
 Maintained by the planner (and the author). The worker does the items in order and marks each one done here, with
-the commit. Last updated by the planner: 2026-12-28 18:45 Israel time (W1 RT60-matched SoundSpaces, W2 reflection-waveform test: items 30-32).
+the commit. Last updated by the planner: 2027-01-01 10:10 Israel time (SoundSpaces fine-tune: items 33-35; this trains models).
 
 **Hardware note:** from 2026-12-24 a new worker with **one GPU**. Training runs one at a time, micro-batch 2 ×
 2-step accumulation = effective batch 4, as in E1 (raise the accumulation only if memory requires it, keeping
@@ -417,3 +417,35 @@ Plan section W2:
 
 Write `reports/soundspaces/W.md` with the W1 and W2 readings at the top, then a short summary at the top of STATUS.
 Push, then stop.
+
+## Decision (planner and author, 2027-01-01)
+
+W1 and W2 were both partial: the model is sensitive to rendering, but no simulated change reproduces the measured
+collapse. The author asks for the direct test: fine-tune the **full** model with SoundSpaces renderings added, and
+check measured dEchorate. Plan: `reports/soundspaces/EXPERIMENTS_SS_FINETUNE.md`. **This is training listed by the
+planner and the author.** The locked model stays untouched; the fine-tunes are new checkpoints.
+
+## 33. F0: storage list and the SoundSpaces corpus (CPU)
+
+Plan section F0:
+- list the large folders for the author (**delete nothing**);
+- render 20 000 training geometries with SoundSpaces (k = 0.75, scattering U[0, 0.6], direct path too) in float16, in
+  the corpus format;
+- run the checks.
+
+Then `F0.md` and `F0_storage.md`. If there is not enough space, write BLOCKED and wait. This is the only item that may
+wait for the author.
+
+## 34. F1: fine-tunes F-mix and F-ctrl (GPU)
+
+Plan section F1:
+- run the smoke test and fix S (at most 8 h per arm), and write S to STATUS before any run;
+- run F-mix, then F-ctrl;
+- evaluate both and the locked model: measured (685 ID + standard 748), HT twins, SoundSpaces dEchorate, and the
+  synthetic test.
+
+Then `F1.md` with the reading and the guard at the top.
+
+## 35. Stop
+
+Write a short summary at the top of STATUS (the F1 reading, the guard, the key numbers) and push. Then stop.
