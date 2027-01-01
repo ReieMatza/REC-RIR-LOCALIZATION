@@ -436,7 +436,7 @@ Plan section F0:
 Then `F0.md` and `F0_storage.md`. If there is not enough space, write BLOCKED and wait. This is the only item that may
 wait for the author.
 
-## 34. F1: fine-tunes F-mix and F-ctrl (GPU) — RUNNING (S = 30 000; reie-ssh4-0-42, driver scripts/ss_finetune/drive.py)
+## 34. F1: fine-tunes F-mix and F-ctrl (GPU) — DONE (2027-01-01; reading NO, guard passed; reports/soundspaces/F1.md)
 
 Plan section F1:
 - run the smoke test and fix S (at most 8 h per arm), and write S to STATUS before any run;
@@ -446,6 +446,6 @@ Plan section F1:
 
 Then `F1.md` with the reading and the guard at the top.
 
-## 35. Stop
+## 35. Stop — DONE (2027-01-01; summary at the top of STATUS)
 
 Write a short summary at the top of STATUS (the F1 reading, the guard, the key numbers) and push. Then stop.
