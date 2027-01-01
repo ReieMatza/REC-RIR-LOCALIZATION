@@ -436,7 +436,7 @@ Plan section F0:
 Then `F0.md` and `F0_storage.md`. If there is not enough space, write BLOCKED and wait. This is the only item that may
 wait for the author.
 
-## 34. F1: fine-tunes F-mix and F-ctrl (GPU)
+## 34. F1: fine-tunes F-mix and F-ctrl (GPU) — RUNNING (S = 30 000; reie-ssh4-0-42, driver scripts/ss_finetune/drive.py)
 
 Plan section F1:
 - run the smoke test and fix S (at most 8 h per arm), and write S to STATUS before any run;
